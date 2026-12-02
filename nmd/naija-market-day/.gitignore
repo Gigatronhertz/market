@@ -3,3 +3,5 @@ data/
 data-test/
 .next/
 out/
+
+.env

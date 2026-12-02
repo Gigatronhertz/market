@@ -1,30 +1,51 @@
-# Render Blueprint: deploys the app from this repo on every push to main.
-# The database is a SQLite file on a persistent disk, so it survives restarts and redeploys.
+# Render Blueprint: two free web services, built from nmd/naija-market-day.
+#   nmd-api  - the JSON API (Express + SQLite)
+#   nmd-web  - the website and admin/vendor/buyer screens; it forwards /api to nmd-api
+#
+# Free plan notes: free services sleep after 15 minutes idle (the first request wakes them, about 30-60 seconds)
+# and their disk is reset on every deploy and restart, so the database is rebuilt from the demo data.
+# Real data needs a paid plan with a persistent disk, or a hosted Postgres. See the README in nmd/naija-market-day.
+#
+# Set these in the Render dashboard when you create the Blueprint (marked sync: false):
+#   nmd-api:  ADMIN_EMAIL, ADMIN_PASSWORD, APP_URL (the nmd-web address), STRIPE_SECRET_KEY (optional)
+#   nmd-web:  API_URL (the nmd-api address, e.g. https://nmd-api.onrender.com)
 services:
   - type: web
-    name: naija-market-day
+    name: nmd-api
     runtime: node
-    plan: starter            # persistent disks need a paid plan
+    plan: free
     rootDir: nmd/naija-market-day
-    buildCommand: npm ci && npm run build
-    startCommand: npm start
+    buildCommand: npm ci
+    startCommand: node server/index.js
     healthCheckPath: /api/health
     autoDeploy: true
     branch: main
     envVars:
       - key: NODE_VERSION
         value: 22.23.5       # node:sqlite needs Node 22.13 or newer
-      - key: DATA_DIR
-        value: /var/data     # the database lives on the persistent disk
       - key: DEMO_DATA
         value: "1"           # demo content on an empty database; set to 0 to turn off
       - key: ADMIN_EMAIL
-        sync: false          # first admin account, entered in the Render dashboard
+        sync: false
       - key: ADMIN_PASSWORD
         sync: false
       - key: APP_URL
-        sync: false          # e.g. https://naija-market-day.onrender.com
-    disk:
-      name: nmd-data
-      mountPath: /var/data
-      sizeGB: 1
+        sync: false          # the nmd-web address, used in links inside emails
+      - key: STRIPE_SECRET_KEY
+        sync: false          # optional; without it payments are simulated
+
+  - type: web
+    name: nmd-web
+    runtime: node
+    plan: free
+    rootDir: nmd/naija-market-day
+    buildCommand: npm ci && npm run build
+    startCommand: npx next start -p $PORT
+    healthCheckPath: /
+    autoDeploy: true
+    branch: main
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.5
+      - key: API_URL       # read at build time: set it before the first build
+        sync: false        # e.g. https://nmd-api.onrender.com

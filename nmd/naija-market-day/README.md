@@ -62,3 +62,24 @@ An empty database is filled with demo content on startup: four markets (two upco
 
 - Uploaded images are stored in the database as data URLs. Move them to object storage before the site gets busy.
 - Sign-in attempts are rate-limited in memory per email (failed attempts only). Use a shared store if you run more than one server.
+
+## Deploying
+
+The site has two parts: the **API** (`server/`, Express + SQLite) and the **web app** (Next.js). The web app forwards `/api` to the API, so the two can run on different hosts.
+
+### Render (free, two services)
+1. In Render, create a **Blueprint** from this repo. It reads `render.yaml` at the repo root and creates `nmd-api` and `nmd-web`.
+2. Fill in the values marked as secrets:
+   - `nmd-api`: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `APP_URL` (the nmd-web address), `STRIPE_SECRET_KEY` (optional).
+   - `nmd-web`: `API_URL` (the nmd-api address). Set it before the first build, because it is read at build time.
+3. Free services sleep after 15 minutes idle and reset their disk on each deploy, so data is rebuilt from the demo content. Real data needs a paid plan with a disk, or a hosted database.
+
+### VPS (everything together)
+1. Point a domain at the server and copy this folder to it.
+2. `cp .env.example .env` and fill it in.
+3. `docker compose up -d --build`. Caddy gets an HTTPS certificate for `SITE_DOMAIN`, and the API data is kept in the `nmd-data` volume.
+
+### Local
+- API only: `npm run api` (port 3000, or `PORT`).
+- Web app against a running API: `API_URL=http://localhost:3000 npm run build && npm start`.
+- Web app with the API built in: `npm run build && npm start` (leave `API_URL` unset).

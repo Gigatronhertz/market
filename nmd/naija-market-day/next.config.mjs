@@ -76,6 +76,13 @@ const nextConfig = {
   // Packages the API loads at runtime: left out of the bundle and copied into the deployment.
   serverExternalPackages: ['qrcode', 'bcryptjs', 'stripe', 'express', 'light-my-request'],
   poweredByHeader: false,
+  // With API_URL set (the API is hosted as its own service), /api/* is forwarded to it.
+  // Without it, the API runs inside this app. Rewrites are read at build time, so set API_URL before building.
+  async rewrites() {
+    const api = (process.env.API_URL || '').replace(/\/$/, '');
+    if (!api) return { beforeFiles: [] };
+    return { beforeFiles: [{ source: '/api/:path*', destination: `${api}/api/:path*` }] };
+  },
   // The API files are loaded at runtime from ./server, so they must be shipped with every route.
   outputFileTracingIncludes: {
     '/**/*': ['./server/**/*', './node_modules/light-my-request/**/*', ...EXPRESS_TREE],

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
+import { isDemoActive, onDemoChange } from '../../lib/demo-mode';
 
 // Admin side menu, in the order of the Navigation Map. Check-in staff see only the check-in screen (ADM-64).
 const MENU = [
@@ -16,6 +17,12 @@ export default function AdminShell({ children }) {
   const path = usePathname();
   const router = useRouter();
   const [user, setUser] = useState(undefined);
+  const [demo, setDemo] = useState(false);
+
+  useEffect(() => {
+    setDemo(isDemoActive());
+    return onDemoChange(setDemo);
+  }, []);
 
   useEffect(() => {
     if (path === '/admin/login') { setUser(null); return; }
@@ -63,6 +70,11 @@ export default function AdminShell({ children }) {
         </div>
       </nav>
       <main className="main" id="main" style={{ padding: '28px 32px', maxWidth: 1200 }}>{children}</main>
+      {demo && (
+        <div role="status" style={{ position: 'fixed', left: 12, right: 12, bottom: 12, zIndex: 50, background: '#1d2939', color: '#fff', borderRadius: 12, padding: '12px 16px', fontSize: 14, boxShadow: '0 6px 24px rgba(0,0,0,.2)' }}>
+          <strong>Demo view.</strong> The live API is not reachable, so this screen shows sample data. Changes are not saved.
+        </div>
+      )}
     </div>
   );
 }

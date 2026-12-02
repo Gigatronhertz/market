@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app/api/[...path]/route.js": {
+      "includeFiles": "node_modules/{express,accepts,mime-types,mime-db,negotiator,array-flatten,body-parser,bytes,content-type,debug,ms,depd,destroy,http-errors,inherits,setprototypeof,statuses,toidentifier,iconv-lite,safer-buffer,on-finished,ee-first,qs,es-define-property,side-channel,es-errors,object-inspect,side-channel-list,side-channel-map,call-bound,call-bind-apply-helpers,function-bind,get-intrinsic,es-object-atoms,get-proto,dunder-proto,gopd,has-symbols,hasown,math-intrinsics,side-channel-weakmap,raw-body,unpipe,type-is,media-typer,content-disposition,safe-buffer,cookie,cookie-signature,encodeurl,escape-html,etag,finalhandler,parseurl,fresh,merge-descriptors,methods,path-to-regexp,proxy-addr,forwarded,ipaddr.js,range-parser,send,mime,serve-static,utils-merge,vary}/**"
+    }
+  }
+}

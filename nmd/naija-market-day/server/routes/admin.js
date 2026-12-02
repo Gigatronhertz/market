@@ -137,6 +137,7 @@ router.get('/admin/directory', ...adminOnly, wrap(async (req, res) => {
   res.json(rows);
 }));
 router.get('/admin/subscriptions', ...adminOnly, wrap(async (_req, res) => res.json(admin.adminSubscriptions())));
+router.get('/admin/plans', ...adminOnly, wrap(async (_req, res) => res.json(db.all('SELECT * FROM plans ORDER BY price_cents'))));
 router.put('/admin/plans/:code', ...adminOnly, wrap(async (req, res) => res.json(admin.updatePlan(req.user, req.params.code, req.body || {}))));
 router.get('/admin/listings', ...adminOnly, wrap(async (_req, res) => res.json(admin.listingsAdmin())));
 router.post('/admin/listings/:id/hide', ...adminOnly, wrap(async (req, res) => res.json(admin.hideListing(req.user, req.params.id, !!(req.body || {}).hidden, (req.body || {}).reason))));

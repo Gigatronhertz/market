@@ -197,7 +197,7 @@ function updateMarket(actor, id, body) {
   for (const f of MARKET_FIELDS) {
     if (body[f] !== undefined) {
       sets.push(`${f} = ?`);
-      vals.push(body[f] === '' ? null : str(body[f], f === 'description' || f === 'terms' ? 8000 : 300));
+      vals.push(body[f] === '' ? null : str(body[f], f === 'description' || f === 'terms' ? 8000 : f.endsWith('_url') ? 3000000 : 300));
     }
   }
   for (const f of MARKET_INTS) {

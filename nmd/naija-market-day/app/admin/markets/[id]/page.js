@@ -61,7 +61,7 @@ export default function MarketDetail({ params }) {
           <Field label="To number"><input required type="number" style={inputStyle} value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} /></Field>
           <Field label="Label prefix"><input style={inputStyle} placeholder="e.g. A" value={range.prefix} onChange={(e) => setRange({ ...range, prefix: e.target.value })} /></Field>
           <Field label="Tier"><input required style={inputStyle} value={range.tier} onChange={(e) => setRange({ ...range, tier: e.target.value })} /></Field>
-          <Field label="Type"><select style={inputStyle} value={range.type} onChange={(e) => setRange({ ...range, type: e.target.value })}><option value="standard">Standard</option><option value="food">Food</option></select></Field>
+          <Field label="Type"><select style={inputStyle} value={range.type} onChange={(e) => setRange({ ...range, type: e.target.value })}><option value="standard">Standard</option><option value="premium">Premium</option><option value="corporate">Corporate</option><option value="food_truck">Food truck</option></select></Field>
           <Field label="Price (CAD)"><input required style={inputStyle} value={range.price} onChange={(e) => setRange({ ...range, price: e.target.value })} /></Field>
           <div><button className="btn btn-ink" type="submit">Add booth range</button></div>
         </form>

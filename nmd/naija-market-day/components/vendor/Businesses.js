@@ -4,7 +4,7 @@ import { api } from '../../lib/api';
 import { useToast } from '../Toast';
 
 const EMPTY = { name: '', category: '', contact_person: '', phone: '', email: '', city: '', website: '', description: '', instagram: '' };
-const CATEGORIES = [['', 'Choose'], ['sponsors', 'Sponsors'], ['corporate', 'Corporate vendors'], ['premium', 'Premium vendors'], ['general', 'General vendors']];
+const CATEGORIES = [['', 'Choose'], ['food', 'Food'], ['fashion', 'Fashion'], ['clothing', 'Clothing'], ['music', 'Music'], ['beauty', 'Beauty'], ['jewellery', 'Jewellery'], ['crafts', 'Crafts'], ['art', 'Art'], ['services', 'Services'], ['other', 'Other']];
 
 // My businesses (VEN-36, VEN-40): saved details that fill new applications and show in the directory.
 export default function Businesses() {

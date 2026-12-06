@@ -12,7 +12,7 @@ function call(path, opts = {}) {
   return api(path, { ...opts, token: token || undefined });
 }
 
-export default function SellWizard({ markets, presetMarket = '', presetEmail = '', resume = null }) {
+export default function SellWizard({ markets, categories = [], presetMarket = '', presetEmail = '', resume = null }) {
   const toast = useToast();
   const [step, setStep] = useState(1);
   const [app, setApp] = useState(null);
@@ -20,6 +20,8 @@ export default function SellWizard({ markets, presetMarket = '', presetEmail = '
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [me, setMe] = useState(null);
+  const appCategory = (categories || []).find((c) => c.key === (app?.category || '')) || {};
+  const foodCategory = !!appCategory.food;
 
   useEffect(() => {
     api('/auth/me').then((r) => setMe(r.user)).catch(() => {});
@@ -71,11 +73,11 @@ export default function SellWizard({ markets, presetMarket = '', presetEmail = '
       }
       const id = a.id;
       await call('/apply/' + id, { method: 'PUT', body: {
-        business: { name: f.business, category: f.category, contact_person: f.contact_person, phone: f.phone, city: f.city, description: f.about + (f.instagram ? '\nInstagram: ' + f.instagram : '') },
+        business: { name: f.business, category: f.business_category, contact_person: f.contact_person, phone: f.phone, city: f.city, description: f.about + (f.instagram ? '\nInstagram: ' + f.instagram : '') },
         complete_step: 'details' } });
       a = await call('/apply/' + id, { method: 'PUT', body: {
-        category: f.category === 'food' ? 'premium' : 'general',
-        answers: { is_food: f.category === 'food', what_you_sell: f.about || 'Products and crafts' },
+        category: f.category,
+        answers: { ...(f.answers || {}), what_you_sell: (f.answers && f.answers.what_you_sell) || f.about || 'Products and crafts' },
         complete_step: 'category' } });
       setApp(a);
       setStep(2);
@@ -87,7 +89,7 @@ export default function SellWizard({ markets, presetMarket = '', presetEmail = '
   function uploadCertificate(file, expires) {
     return run(async () => {
       if (!file) {
-        if (app?.answers?.is_food) throw new Error('Food sellers must upload a city food certificate.');
+        if (foodCategory) throw new Error('Food vendors must upload a city food certificate.');
       } else {
         if (file.size > 8 * 1024 * 1024) throw new Error('That file is over 8 MB.');
         const data_url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
@@ -132,25 +134,33 @@ export default function SellWizard({ markets, presetMarket = '', presetEmail = '
 
       <div className="card" style={{ flex: '1 1 520px', minWidth: 0 }}>
         {error && <div className="alert bad">{error}</div>}
-        {step === 1 && <StepBusiness markets={markets} presetMarket={presetMarket} presetEmail={presetEmail} me={me} busy={busy} onSubmit={saveBusiness} />}
-        {step === 2 && <StepDocuments busy={busy} food={!!app?.answers?.is_food} onBack={() => setStep(1)} onSubmit={uploadCertificate} />}
-        {step === 3 && <StepBooth busy={busy} booths={booths} terms={app?.market?.terms} onBack={() => setStep(2)} onSubmit={payBooth} />}
+        {step === 1 && <StepBusiness markets={markets} categories={categories} presetMarket={presetMarket} presetEmail={presetEmail} me={me} busy={busy} onSubmit={saveBusiness} />}
+        {step === 2 && <StepDocuments busy={busy} food={foodCategory} onBack={() => setStep(1)} onSubmit={uploadCertificate} />}
+        {step === 3 && <StepBooth busy={busy} boothType={appCategory.booth_type} boothLabel={appCategory.label} booths={booths} terms={app?.market?.terms} onBack={() => setStep(2)} onSubmit={payBooth} />}
         {step === 4 && app && <StepReview app={app} />}
       </div>
     </section>
   );
 }
 
-function StepBusiness({ markets, presetMarket, presetEmail, me, busy, onSubmit }) {
+const BUSINESS_CATEGORIES = [['food', 'Food'], ['fashion', 'Fashion'], ['clothing', 'Clothing'], ['music', 'Music'], ['beauty', 'Beauty'], ['jewellery', 'Jewellery'], ['crafts', 'Crafts'], ['art', 'Art'], ['services', 'Services'], ['other', 'Other']];
+
+// Business details, then the booth category (VEN-11) with its own questions (VEN-12).
+function StepBusiness({ markets, categories, presetMarket, presetEmail, me, busy, onSubmit }) {
   const [market, setMarket] = useState(presetMarket || (markets[0] ? String(markets[0].id) : ''));
+  const [cat, setCat] = useState('standard');
   const email = me?.email || presetEmail;
+  const chosen = (categories || []).find((c) => c.key === cat);
   return (
     <form onSubmit={(e) => {
       e.preventDefault();
       const f = e.currentTarget;
+      const answers = {};
+      for (const q of (chosen ? chosen.questions || [] : [])) answers[q.key] = f.elements['q_' + q.key] ? f.elements['q_' + q.key].value : '';
       onSubmit({
         market_id: f.market_id.value, email: f.email.value, contact_person: f.contact_person.value, phone: f.phone.value,
-        business: f.business.value, category: f.category.value, city: f.city.value, instagram: f.instagram.value, about: f.about.value,
+        business: f.business.value, business_category: f.business_category.value, category: cat, answers,
+        city: f.city.value, instagram: f.instagram.value, about: f.about.value,
       });
     }}>
       <h2 style={{ marginBottom: 16 }}>Tell us about your business</h2>
@@ -163,14 +173,28 @@ function StepBusiness({ markets, presetMarket, presetEmail, me, busy, onSubmit }
         <div className="field"><label>Your name</label><input name="contact_person" required /></div>
         <div className="field"><label>Phone</label><input name="phone" type="tel" required /></div>
         <div className="field"><label>Business name</label><input name="business" required /></div>
-        <div className="field"><label>Category</label>
-          <select name="category"><option value="general">Fashion and textiles</option><option value="food">Food and drink</option><option value="general">Jewellery</option><option value="general">Crafts and home</option><option value="general">Beauty</option><option value="general">Music and arts</option></select></div>
+        <div className="field"><label>What your business sells</label>
+          <select name="business_category">{BUSINESS_CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
         <div className="field"><label>City</label><input name="city" required /></div>
         <div className="field"><label>Instagram</label><input name="instagram" placeholder="@yourshop" /></div>
       </div>
+      <fieldset style={{ border: 0, padding: 0, margin: '0 0 16px' }}>
+        <legend style={{ fontWeight: 600, marginBottom: 10 }}>Booth category (sets your booth type and fee)</legend>
+        <div className="grid grid-2">
+          {(categories || []).map((c) => (
+            <label key={c.key} className="card" style={{ padding: 14, display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer', borderColor: cat === c.key ? 'var(--ink)' : undefined }}>
+              <input type="radio" name="booth_category" value={c.key} checked={cat === c.key} onChange={() => setCat(c.key)} />
+              <span><b>{c.label}</b>{c.food ? ' (food vendor)' : ''}<br /><span className="muted" style={{ fontSize: 13 }}>{c.note}</span></span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {chosen && (chosen.questions || []).map((q) => (
+        <div className="field" key={chosen.key + q.key}><label>{q.label}{q.required ? ' *' : ''}</label><input name={'q_' + q.key} required={!!q.required} /></div>
+      ))}
       <div className="field"><label>About your business</label><textarea name="about" rows={4} placeholder="What do you make or sell?" /></div>
       <div className="row" style={{ justifyContent: 'flex-end', marginTop: 20 }}>
-        <button className="btn primary" type="submit" disabled={busy || !markets.length}>Continue</button>
+        <button className="btn btn-ink" type="submit" disabled={busy || !markets.length}>{busy ? 'Saving...' : 'Save and continue'}</button>
       </div>
     </form>
   );
@@ -194,9 +218,9 @@ function StepDocuments({ busy, food, onBack, onSubmit }) {
   );
 }
 
-function StepBooth({ busy, booths, terms, onBack, onSubmit }) {
+function StepBooth({ busy, booths, boothType, boothLabel, terms, onBack, onSubmit }) {
   const [sel, setSel] = useState('');
-  const free = booths.filter((b) => b.status === 'available');
+  const free = booths.filter((b) => b.status === 'available' && (!boothType || b.type === boothType));
   const chosen = free.find((b) => String(b.id) === sel);
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSubmit(sel, e.currentTarget.accepted.checked); }}>
@@ -207,6 +231,7 @@ function StepBooth({ busy, booths, terms, onBack, onSubmit }) {
           {free.map((b) => <option key={b.id} value={b.id}>Booth {b.number} · {b.tier} · {money(b.price_cents)}</option>)}
         </select>
       </div>
+      {free.length === 0 && <p className="muted">No {boothLabel || ''} booths are free right now. Go back and choose another category.</p>}
       {chosen && <p>Booth fee: <strong>{money(chosen.price_cents)}</strong></p>}
       <div className="disclaimer" style={{ whiteSpace: 'pre-wrap', color: 'var(--ink)' }}>{terms || 'Terms will be posted before applications close.'}</div>
       <label className="inline" style={{ alignItems: 'flex-start', margin: '12px 0' }}>

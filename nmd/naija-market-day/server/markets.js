@@ -233,8 +233,11 @@ function addBooths(actor, marketId, body) {
   if (!m) throw new HttpError(404, 'That market was not found.');
   const from = int(body.from, NaN);
   const to = int(body.to, from);
-  const tier = reqStr(body.tier, 'Tier', 40);
-  const type = body.type === 'food' ? 'food' : 'standard';
+  // Booth types match the vendor categories (VEN-11): Standard, Premium, Corporate, Food Truck.
+  const rawType = String(body.type || 'standard').toLowerCase().replace(/\s+/g, '_');
+  const type = rawType === 'food' ? 'food_truck' : rawType;
+  if (!['standard', 'premium', 'corporate', 'food_truck'].includes(type)) throw new HttpError(400, 'Booth type must be Standard, Premium, Corporate or Food Truck.');
+  const tier = str(body.tier, 40) || { standard: 'Standard', premium: 'Premium', corporate: 'Corporate', food_truck: 'Food Truck' }[type];
   const price = money(body.price);
   const prefix = str(body.prefix, 6);
   if (!Number.isFinite(from) || to < from || to - from > 500) throw new HttpError(400, 'Enter a valid booth number range.');

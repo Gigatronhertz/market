@@ -13,27 +13,40 @@ const { HttpError, nowIso, addMinutes, addDays, todayYmd, randomToken, sha256, c
 
 const STEPS = ['details', 'category', 'booth', 'terms', 'payment'];
 
-// Categories named by the client (VEN-11). Open question 13 asks for the final list.
+// Application categories (VEN-11). Each one sets the booth type, and so the fee. Premium and Food Truck are food vendors.
 const CATEGORIES = {
-  sponsors: { label: 'Sponsors', questions: [
-    { key: 'sponsorship_level', label: 'Sponsorship level you want', required: true },
-    { key: 'brand_link', label: 'Link to your logo or brand page' },
+  standard: { label: 'Standard', booth_type: 'standard', food: false, note: 'General merchandise and food stuffs', questions: [
+    { key: 'what_you_sell', label: 'Products and services you will sell at this market', required: true },
   ] },
-  corporate: { label: 'Corporate vendors', questions: [
+  premium: { label: 'Premium', booth_type: 'premium', food: true, note: 'Cooking vendors', questions: [
+    { key: 'kitchen_address', label: 'Kitchen address', required: true },
+    { key: 'what_you_sell', label: 'What will you sell?', required: true },
+    { key: 'city_certification_number', label: 'City food certification number', required: true },
+  ] },
+  corporate: { label: 'Corporate', booth_type: 'corporate', food: false, note: 'Companies and brands', questions: [
     { key: 'company_registration', label: 'Company registration number', required: true },
     { key: 'what_you_sell', label: 'What will you show or sell?', required: true },
   ] },
-  premium: { label: 'Premium vendors (mostly food)', questions: [
-    { key: 'is_food', label: 'Are you selling food?', type: 'bool' },
-    { key: 'what_you_sell', label: 'What will you sell?', required: true },
-    { key: 'city_certification_number', label: 'City food certification number', requiredIfFood: true },
-  ] },
-  general: { label: 'General vendors', questions: [
-    { key: 'is_food', label: 'Are you selling food?', type: 'bool' },
-    { key: 'what_you_sell', label: 'What will you sell?', required: true },
-    { key: 'city_certification_number', label: 'City food certification number', requiredIfFood: true },
+  food_truck: { label: 'Food Truck', booth_type: 'food_truck', food: true, note: 'Food trucks', questions: [
+    { key: 'kitchen_address', label: 'Kitchen address', required: true },
+    { key: 'what_you_sell', label: 'Menu: what will you sell?', required: true },
+    { key: 'city_certification_number', label: 'City food certification number', required: true },
   ] },
 };
+// Categories saved before the spec's list was agreed.
+const LEGACY_CATEGORY = { general: 'standard', sponsors: 'corporate', food: 'premium' };
+function normalizeCategory(c) {
+  if (!c) return '';
+  if (CATEGORIES[c]) return c;
+  return LEGACY_CATEGORY[c] || '';
+}
+function isFoodCategory(c) {
+  const k = normalizeCategory(c);
+  return !!(k && CATEGORIES[k].food);
+}
+
+const BOOTH_TYPE_LABELS = { standard: 'Standard', premium: 'Premium', corporate: 'Corporate', food_truck: 'Food Truck' };
+function boothTypeLabel(t) { return BOOTH_TYPE_LABELS[t] || t; }
 
 const BUSINESS_FIELDS = ['name', 'category', 'contact_person', 'phone', 'city', 'description', 'website'];
 
@@ -66,7 +79,7 @@ function appView(app, { includeQr = false } = {}) {
     payment_status: app.payment_status,
     amount_cents: app.amount_cents,
     category: app.category,
-    category_label: CATEGORIES[app.category] ? CATEGORIES[app.category].label : '',
+    category_label: CATEGORIES[normalizeCategory(app.category)] ? CATEGORIES[normalizeCategory(app.category)].label : '',
     answers: JSON.parse(app.answers || '{}'),
     terms_accepted: !!app.terms_accepted_at,
     more_info_note: app.more_info_note,
@@ -174,8 +187,9 @@ function saveProgress(app, body = {}) {
   }
   let category = app.category;
   if (body.category !== undefined) {
-    if (body.category && !CATEGORIES[body.category]) throw new HttpError(400, 'Choose one of the listed categories.');
-    category = body.category || '';
+    const key = normalizeCategory(body.category);
+    if (body.category && !key) throw new HttpError(400, 'Choose one of the listed categories.');
+    category = key;
   }
   let answers = JSON.parse(app.answers || '{}');
   if (body.answers && typeof body.answers === 'object') {
@@ -196,12 +210,11 @@ function validateStep(app, step) {
     if (!biz.name || !biz.contact_person || !biz.phone || !biz.city) throw new HttpError(400, 'Business name, contact person, phone and city are required.');
   }
   if (step === 'category') {
-    if (!app.category) throw new HttpError(400, 'Choose a category.');
+    const key = normalizeCategory(app.category);
+    if (!key) throw new HttpError(400, 'Choose a category.');
     const answers = JSON.parse(app.answers || '{}');
-    const isFood = answers.is_food === true || answers.is_food === 'true';
-    for (const q of CATEGORIES[app.category].questions) {
-      const need = q.required || (q.requiredIfFood && isFood);
-      if (need && !String(answers[q.key] || '').trim()) throw new HttpError(400, `${q.label} is required.`);
+    for (const q of CATEGORIES[key].questions) {
+      if (q.required && !String(answers[q.key] || '').trim()) throw new HttpError(400, `${q.label} is required.`);
     }
   }
   if (step === 'booth') {
@@ -213,9 +226,7 @@ function validateStep(app, step) {
 }
 
 function foodNeedsCertificate(app) {
-  const answers = JSON.parse(app.answers || '{}');
-  const isFood = answers.is_food === true || answers.is_food === 'true';
-  return isFood && !!db.getSetting('food_certificate_required', true);
+  return isFoodCategory(app.category) && !!db.getSetting('food_certificate_required', true);
 }
 
 function validCertificate(bizId) {
@@ -255,6 +266,10 @@ function holdBooth(app, boothId) {
   if (status !== 'available') {
     const message = status === 'held' ? 'That booth is being paid for by another vendor right now. Choose another.' : 'That booth is taken or reserved. Choose another or join the waitlist.';
     throw new HttpError(409, message);
+  }
+  const cat = normalizeCategory(app.category);
+  if (cat && b.type !== CATEGORIES[cat].booth_type) {
+    throw new HttpError(400, `That booth is for ${boothTypeLabel(b.type)} vendors. Choose a ${CATEGORIES[cat].label} booth.`);
   }
   const app0 = db.get('SELECT * FROM applications WHERE id = ?', app.id);
   const holdMinutes = db.getSetting('booth_hold_minutes', 15);
@@ -625,5 +640,7 @@ module.exports = {
   foodNeedsCertificate,
   validCertificate,
   businessOf,
-  CATEGORIES_LIST: () => Object.entries(CATEGORIES).map(([key, c]) => ({ key, label: c.label })),
+  CATEGORIES_LIST: () => Object.entries(CATEGORIES).map(([key, c]) => ({ key, label: c.label, booth_type: c.booth_type, food: c.food, note: c.note, questions: c.questions })),
+  normalizeCategory,
+  isFoodCategory,
 };

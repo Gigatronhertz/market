@@ -381,12 +381,21 @@ CREATE INDEX IF NOT EXISTS idx_chats_business ON chats(business_id);
 CREATE INDEX IF NOT EXISTS idx_listings_business ON listings(business_id);
 `;
 
+// One-time renames so data saved under the first version still matches the current vendor categories.
+function migrate() {
+  db.exec("UPDATE booths SET type = 'food_truck' WHERE type = 'food'");
+  db.exec("UPDATE applications SET category = 'standard' WHERE category = 'general'");
+  db.exec("UPDATE applications SET category = 'corporate' WHERE category = 'sponsors'");
+  db.exec("UPDATE applications SET category = 'premium' WHERE category = 'food'");
+}
+
 function init() {
   if (db) return db;
   fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
   db = new DatabaseSync(DB_FILE);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  migrate();
   return db;
 }
 

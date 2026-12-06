@@ -5,6 +5,7 @@ import { money, fmtDate } from '../../lib/format';
 import { useToast } from '../Toast';
 
 // Booth map from the mockup, with real booths. Pick a free booth, accept the terms, and pay (CAD).
+const BOOTH_TYPE_LABEL = { standard: 'Standard', premium: 'Premium', corporate: 'Corporate', food_truck: 'Food truck' };
 export default function BoothBooking() {
   const toast = useToast();
   const [markets, setMarkets] = useState([]);
@@ -63,10 +64,10 @@ export default function BoothBooking() {
           <section className="card">
             <div className="booth-grid">
               {booths.map((b) => (
-                <button key={b.id} type="button" className={'booth' + (sel?.id === b.id ? ' sel' : '') + (b.type === 'food' ? ' t-food' : '')}
+                <button key={b.id} type="button" className={'booth' + (sel?.id === b.id ? ' sel' : '') + (' t-' + (b.type || 'standard'))}
                   disabled={b.status !== 'available'} onClick={() => setSel(b)} aria-label={`Booth ${b.number} ${b.tier}`}>
                   <div className="num">{b.number}</div>
-                  <div className="tier">{b.tier} · {b.type === 'food' ? 'Food' : 'Standard'}</div>
+                  <div className="tier">{b.tier} · {BOOTH_TYPE_LABEL[b.type] || 'Standard'}</div>
                   <div className="small">{money(b.price_cents)}</div>
                   <div className="small muted">{b.status === 'available' ? 'Available' : 'Taken'}</div>
                 </button>

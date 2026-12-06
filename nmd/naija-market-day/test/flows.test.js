@@ -64,7 +64,8 @@ test('full platform flow', async () => {
 
   r = await call('POST', '/admin/markets/' + mid + '/booths', { as: 'admin', body: { from: 1, to: 3, tier: 'VIP', type: 'standard', price: '300' } });
   expectOk(r, 'add VIP booths');
-  r = await call('POST', '/admin/markets/' + mid + '/booths', { as: 'admin', body: { from: 4, to: 5, tier: 'Standard', type: 'food', price: '120' } });
+  r = await call('POST', '/admin/markets/' + mid + '/booths', { as: 'admin', body: { from: 4, to: 5, tier: 'Standard', type: 'food_truck', price: '120' } });
+  r = await call('POST', '/admin/markets/' + mid + '/booths', { as: 'admin', body: { from: 6, to: 6, tier: 'Premium', type: 'premium', price: '200' } });
   expectOk(r, 'add standard booths');
 
   r = await call('POST', '/admin/markets/' + mid + '/publish', { as: 'admin' });
@@ -104,7 +105,7 @@ test('full platform flow', async () => {
   expectOk(r, 'complete details');
   assert.equal(r.body.step, 'category', 'completing a step moves to the next one');
 
-  r = await applyCall('PUT', '/apply/' + appId, { category: 'premium', answers: { is_food: true, what_you_sell: 'Jollof and puff-puff' } });
+  r = await applyCall('PUT', '/apply/' + appId, { category: 'premium', answers: { kitchen_address: '12 Queen St, Brampton', what_you_sell: 'Jollof and puff-puff' } });
   r = await applyCall('PUT', '/apply/' + appId, { complete_step: 'category' });
   assert.equal(r.status, 400, 'food vendor must give certification number');
   r = await applyCall('PUT', '/apply/' + appId, { answers: { city_certification_number: 'FC-99812' } });
@@ -113,7 +114,7 @@ test('full platform flow', async () => {
 
   r = await applyCall('GET', '/apply/' + appId + '/booths');
   expectOk(r, 'booths');
-  const vip = r.body.find((b) => b.number === '1');
+  const vip = r.body.find((b) => b.type === 'premium');
   assert.equal(vip.status, 'available');
 
   r = await applyCall('POST', '/apply/' + appId + '/booth', { booth_id: vip.id });
@@ -189,7 +190,7 @@ test('full platform flow', async () => {
 
   // ---------- directory (WEB-17, WEB-18, WEB-21, ADM-38) ----------
   r = await call('GET', '/directory/markets/' + mid + '/vendors');
-  assert.ok(r.body.some((v) => v.name === 'Ama Kitchen' && v.booth_number === '1'), 'vendor in market directory');
+  assert.ok(r.body.some((v) => v.name === 'Ama Kitchen' && v.booth_number === '6'), 'vendor in market directory');
   r = await call('GET', '/directory/markets/' + mid + '/vendors?q=zzz');
   assert.equal(r.body.length, 0, 'search filters');
 
@@ -205,7 +206,7 @@ test('full platform flow', async () => {
 
   r = await call('POST', '/staff/scan', { as: 'staff', body: { market_id: mid, code: vendorQrCode } });
   assert.equal(r.body.result, 'ready');
-  assert.equal(r.body.booth, '1');
+  assert.equal(r.body.booth, '6');
   r = await call('POST', '/staff/checkin', { as: 'staff', body: { market_id: mid, code: vendorQrCode } });
   expectOk(r, 'vendor checkin');
   r = await call('POST', '/staff/checkin', { as: 'staff', body: { market_id: mid, code: vendorQrCode } });
@@ -233,8 +234,8 @@ test('full platform flow', async () => {
     const res = await fetch(base + url, { method, headers: { 'Content-Type': 'application/json', 'x-apply-token': token2 }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) });
     return { status: res.status, body: JSON.parse(await res.text()) };
   }
-  await apply2('PUT', '/apply/' + app2, { business: { name: 'Kojo Crafts', category: 'general', contact_person: 'Kojo', phone: '555-2', city: 'Brampton' } });
-  await apply2('PUT', '/apply/' + app2, { category: 'general', answers: { what_you_sell: 'Beaded bags' } });
+  await apply2('PUT', '/apply/' + app2, { business: { name: 'Kojo Crafts', category: 'standard', contact_person: 'Kojo', phone: '555-2', city: 'Brampton' } });
+  await apply2('PUT', '/apply/' + app2, { category: 'standard', answers: { what_you_sell: 'Beaded bags' } });
   r = await apply2('GET', '/apply/' + app2 + '/booths');
   const b2 = r.body.find((b) => b.number === '2');
   await apply2('POST', '/apply/' + app2 + '/booth', { booth_id: b2.id });

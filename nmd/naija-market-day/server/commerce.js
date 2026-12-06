@@ -54,7 +54,10 @@ function directoryVendors(marketId, { q = '', category = '' } = {}) {
 }
 
 function categoryLabel(key) {
-  const map = { sponsors: 'Sponsors', corporate: 'Corporate vendors', premium: 'Premium vendors', general: 'General vendors' };
+  // Business categories describe what the business sells (not the booth category).
+  const map = { food: 'Food', fashion: 'Fashion', clothing: 'Clothing', music: 'Music', beauty: 'Beauty', jewellery: 'Jewellery', crafts: 'Crafts', art: 'Art', services: 'Services', other: 'Other' };
+  if (!key) return '';
+  if (map[String(key).toLowerCase()]) return map[String(key).toLowerCase()];
   return map[key] || key || '';
 }
 

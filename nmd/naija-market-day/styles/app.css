@@ -231,7 +231,7 @@ tr:last-child td{border-bottom:0}
 .booth:active:not([disabled]){transform:scale(.96)}
 .booth .num{font-size:20px;font-weight:800;letter-spacing:-.02em}
 .booth .tier{font-size:12px;color:var(--muted)}
-.booth.t-vip{border-top:4px solid #A78BFA}.booth.t-deluxe{border-top:4px solid #60A5FA}.booth.t-standard{border-top:4px solid #34D399}.booth.t-food{border-top:4px solid #F59E0B}
+.booth.t-vip{border-top:4px solid #A78BFA}.booth.t-deluxe{border-top:4px solid #60A5FA}.booth.t-standard{border-top:4px solid #34D399}.booth.t-food{border-top:4px solid #F59E0B}.booth.t-food_truck{border-top:4px solid #F59E0B}.booth.t-premium{border-top:4px solid #F472B6}.booth.t-corporate{border-top:4px solid #94A3B8}
 .booth.sel{background:var(--ink);color:#fff;border-color:var(--ink);animation:pop .45s var(--ease)}
 .booth.sel .tier{color:#CFE7DB}
 .booth[disabled]{opacity:.4;cursor:not-allowed}

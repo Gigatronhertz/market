@@ -60,9 +60,10 @@ function addMarket(m) {
 
 function addBooths(marketId) {
   const tiers = [
-    { from: 1, to: 10, tier: 'VIP', type: 'standard', price: 30000 },
-    { from: 11, to: 20, tier: 'Standard', type: 'standard', price: 12000 },
-    { from: 21, to: 25, tier: 'Food', type: 'food', price: 15000 },
+    { from: 1, to: 10, tier: 'Standard', type: 'standard', price: 15000 },
+    { from: 11, to: 20, tier: 'Premium', type: 'premium', price: 20000 },
+    { from: 21, to: 25, tier: 'Food Truck', type: 'food_truck', price: 50000 },
+    { from: 26, to: 30, tier: 'Corporate', type: 'corporate', price: 25000 },
   ];
   for (const t of tiers) {
     for (let n = t.from; n <= t.to; n++) {
@@ -203,12 +204,12 @@ function seed() {
 
   // ----- applications: one per stage at the upcoming Brampton market -----
   const applyAs = (name, owner, extra) => ({ businessId: businessIds[name], email: owner, userId: null, category: extra.category, ...extra });
-  addApplication(brampton, applyAs("Mama Ngozi's Kitchen", 'vendor@demo.test', { category: 'Food', status: 'approved', paid: true, amount: 30000, booth: 21 }));
-  addApplication(brampton, applyAs('Adire by Ifeoma', 'vendor@demo.test', { category: 'Fashion', status: 'under_review', paid: true, amount: 12000, booth: 11 }));
-  addApplication(brampton, applyAs('Lagos Beats Records', 'vendor@demo.test', { category: 'Music', status: 'more_info', amount: 12000, booth: 12, note: 'Please upload your music licence.' }));
-  addApplication(brampton, applyAs('Amara Naturals', 'amara@demo.test', { category: 'Beauty', status: 'waitlisted', amount: 12000 }));
-  addApplication(toronto, applyAs('Chidi Tailors', 'chidi@demo.test', { category: 'Clothing', status: 'approved', paid: true, amount: 12000, booth: 4 }));
-  addApplication(calgaryPast, applyAs('Adire by Ifeoma', 'vendor@demo.test', { category: 'Fashion', status: 'approved', paid: true, amount: 12000, booth: 2 }));
+  addApplication(brampton, applyAs("Mama Ngozi's Kitchen", 'vendor@demo.test', { category: 'food_truck', status: 'approved', paid: true, amount: 50000, booth: 21 }));
+  addApplication(brampton, applyAs('Adire by Ifeoma', 'vendor@demo.test', { category: 'standard', status: 'under_review', paid: true, amount: 15000, booth: 3 }));
+  addApplication(brampton, applyAs('Lagos Beats Records', 'vendor@demo.test', { category: 'standard', status: 'more_info', amount: 15000, booth: 5, note: 'Please upload your music licence.' }));
+  addApplication(brampton, applyAs('Amara Naturals', 'amara@demo.test', { category: 'standard', status: 'waitlisted', amount: 15000 }));
+  addApplication(toronto, applyAs('Chidi Tailors', 'chidi@demo.test', { category: 'standard', status: 'approved', paid: true, amount: 15000, booth: 4 }));
+  addApplication(calgaryPast, applyAs('Adire by Ifeoma', 'vendor@demo.test', { category: 'standard', status: 'approved', paid: true, amount: 15000, booth: 2 }));
 
   // ----- guest tickets -----
   [

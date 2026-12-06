@@ -5,6 +5,7 @@ import { fmtDate } from '@/lib/format';
 import NewsletterForm from '@/components/NewsletterForm';
 import { icon } from '@/components/Icon';
 import HeroMedia from '@/components/HeroMedia';
+import BannerSlot from '@/components/BannerSlot';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,6 +65,7 @@ export default async function Home() {
         </div>
       </section>
 
+      <div className="wrap"><BannerSlot location="home" /></div>
       <section className="section" aria-label="Upcoming markets">
         <div className="section-head">
           <h2>Upcoming markets</h2>

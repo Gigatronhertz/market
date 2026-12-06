@@ -69,4 +69,9 @@ async function refund({ ref, amount_cents, provider }) {
   return { status: r.status === 'failed' ? 'failed' : 'refunded', ref: r.id };
 }
 
-module.exports = { mode, startCharge, confirmSession, refund, CURRENCY };
+// Last four characters of the key, for the admin settings screen. The key itself is never shown.
+function keyHint() {
+  return KEY ? KEY.slice(-4) : '';
+}
+
+module.exports = { mode, startCharge, confirmSession, refund, CURRENCY, keyHint };

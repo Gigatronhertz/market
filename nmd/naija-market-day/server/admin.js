@@ -540,6 +540,9 @@ function settings() {
   const out = {};
   for (const k of EDITABLE_SETTINGS) out[k] = db.getSetting(k, null);
   out.stripe_mode = payments.mode();
+  out.stripe_connected = payments.mode() !== 'simulated';
+  out.stripe_key_hint = payments.keyHint();
+  out.stripe_currency = payments.CURRENCY.toUpperCase();
   return out;
 }
 

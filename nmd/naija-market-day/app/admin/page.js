@@ -98,6 +98,31 @@ export default function AdminDashboard() {
             </Section>
           </div>
 
+          <Section title="Walk-ins compared with pre-registered guests">
+            <div style={{ display: 'grid', gap: 14 }}>
+              {perMarket.length === 0 && <p className="muted">No markets in this view.</p>}
+              {perMarket.map((r) => {
+                const total = Math.max(1, r.registered + r.walkins);
+                return (
+                  <div key={r.market_id}>
+                    <div className="small" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                      <span>{r.market}</span>
+                      <span className="muted">{r.registered} pre-registered · {r.walkins} walk-ins</span>
+                    </div>
+                    <div style={{ display: 'flex', height: 12, borderRadius: 999, overflow: 'hidden', background: 'var(--track, #EEF3F0)', marginTop: 6 }}>
+                      <div title="Pre-registered" style={{ width: (r.registered / total * 100) + '%', background: 'var(--green)' }} />
+                      <div title="Walk-ins" style={{ width: (r.walkins / total * 100) + '%', background: 'var(--lemon)' }} />
+                    </div>
+                  </div>
+                );
+              })}
+              <div className="small muted" style={{ display: 'flex', gap: 16 }}>
+                <span><i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: 'var(--green)', marginRight: 6 }} />Pre-registered</span>
+                <span><i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: 'var(--lemon)', marginRight: 6 }} />Walk-ins</span>
+              </div>
+            </div>
+          </Section>
+
           <Section title="Attendance by market">
             <Table
               cols={[

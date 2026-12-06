@@ -46,7 +46,7 @@ export default function MarketSquare({ initialQuery = '' }) {
           <button key={c} className="chip" aria-pressed={chip === c} onClick={() => setChip(c)}>{c}</button>
         ))}
       </div>
-      <div className="grid" style={{ gridTemplateColumns: '260px minmax(0,1fr)', alignItems: 'start' }}>
+      <div className="grid market-square-grid">
         <aside className="card" aria-label="Filters">
           <h3>Filters</h3>
           <div className="field"><label htmlFor="city">City</label><select id="city" value={city} onChange={(e) => setCity(e.target.value)}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></div>
@@ -64,7 +64,7 @@ export default function MarketSquare({ initialQuery = '' }) {
           <div className="grid grid-cards">
             {kept.map((l) => (
               <Link key={l.id} className="card lift" href={`/product/${l.id}`} style={{ color: 'inherit', padding: 0, overflow: 'hidden' }}>
-                <div style={{ height: 170, background: '#EEF1EF' }}>{l.photo && <img src={l.photo} alt={l.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}</div>
+                <div style={{ height: 170, background: '#EEF1EF' }}>{l.photo && <img src={l.photo} alt={l.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}</div>
                 <div style={{ padding: 14 }}>
                   <div style={{ fontWeight: 600 }}>{l.name}</div>
                   <div className="small muted" style={{ marginTop: 2 }}>{l.vendor_name}{l.vendor_city ? ' · ' + l.vendor_city : ''}</div>

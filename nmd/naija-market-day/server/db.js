@@ -391,6 +391,9 @@ function migrate() {
 // One-time renames so data saved under the first version still matches the current vendor categories.
   // Photo consent per application (ADM-23): 1 yes, 0 no, NULL not asked yet.
   addColumnIfMissing('applications', 'photo_consent', 'INTEGER');
+  // Directory corrections per market (ADM-40): blank means use the business details.
+  addColumnIfMissing('applications', 'directory_name', 'TEXT');
+  addColumnIfMissing('applications', 'directory_category', 'TEXT');
   db.exec("UPDATE booths SET type = 'food_truck' WHERE type = 'food'");
   db.exec("UPDATE applications SET category = 'standard' WHERE category = 'general'");
   db.exec("UPDATE applications SET category = 'corporate' WHERE category = 'sponsors'");

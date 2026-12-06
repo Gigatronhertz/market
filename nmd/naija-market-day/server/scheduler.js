@@ -7,6 +7,7 @@ const markets = require('./markets');
 const applications = require('./applications');
 const commerce = require('./commerce');
 const checkin = require('./checkin');
+const backup = require('./backup');
 const { nowIso, todayYmd, addDays } = require('./util');
 
 // Unfinished applications: reminders on the admin's schedule, stopping once the application is paid or the window closes (VEN-16, NOT-04).
@@ -89,6 +90,11 @@ function cleanup() {
   db.run('DELETE FROM otp_codes WHERE expires_at < ?', new Date(Date.now() - 86400000).toISOString());
 }
 
+// Daily database backup when BACKUP_DIR is set (GEN-05). Errors are logged, never thrown into the other jobs.
+function backupStep() {
+  try { return backup.backupIfDue(); } catch (err) { console.error('[backup]', err && err.message); return { status: 'failed' }; }
+}
+
 async function runAll() {
   const result = {
     unfinished_reminders: remindUnfinished(),
@@ -96,6 +102,7 @@ async function runAll() {
     markets_closed: processClosedMarkets(),
     offers_released: releaseExpiredOffers(),
     subscriptions_processed: await commerce.runSubscriptionRenewals(),
+    backup: backupStep(),
   };
   cleanup();
   return result;

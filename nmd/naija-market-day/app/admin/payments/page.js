@@ -35,7 +35,7 @@ function Payments() {
             { key: 'kind', label: 'Kind', render: (p) => (p.kind === 'refund' ? 'Refund' : 'Booth fee') },
             { key: 'amount_cents', label: 'Amount', render: (p) => money(p.amount_cents) },
             { key: 'status', label: 'Stripe status', render: (p) => <Status value={p.status} /> },
-            { key: 'provider_ref', label: 'Receipt', render: (p) => (p.application_id ? <Link href={'/admin/applications/' + p.application_id}>{p.provider_ref || 'View'}</Link> : (p.provider_ref || '')) },
+            { key: 'provider_ref', label: 'Receipt', render: (p) => (p.receipt_url ? <a href={p.receipt_url} target="_blank" rel="noopener noreferrer">Stripe receipt</a> : <span className="muted">Simulated{p.application_id ? <> · <Link href={'/admin/applications/' + p.application_id}>application</Link></> : ''}</span>) },
           ]}
           rows={data}
           empty="No payments for these filters."

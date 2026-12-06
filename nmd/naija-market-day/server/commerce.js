@@ -41,13 +41,14 @@ function directoryVendors(marketId, { q = '', category = '' } = {}) {
   const term = `%${str(q, 100).toLowerCase()}%`;
   return db
     .all(
-      `SELECT b.id AS business_id, b.name, b.category, bo.number AS booth_number, bo.tier AS booth_tier, a.id AS application_id
+      `SELECT b.id AS business_id, COALESCE(NULLIF(a.directory_name, ''), b.name) AS name,
+              COALESCE(NULLIF(a.directory_category, ''), b.category) AS category, bo.number AS booth_number, bo.tier AS booth_tier, a.id AS application_id
        FROM applications a
        JOIN businesses b ON b.id = a.business_id
        LEFT JOIN booths bo ON bo.id = a.booth_id
        WHERE a.market_id = ? AND a.status = 'approved' AND a.hidden_from_directory = 0 ${noShowFilter()}
-         AND (LOWER(b.name) LIKE ?) AND (? = '' OR b.category = ?)
-       ORDER BY b.name`,
+         AND (LOWER(COALESCE(NULLIF(a.directory_name, ''), b.name)) LIKE ?) AND (? = '' OR COALESCE(NULLIF(a.directory_category, ''), b.category) = ?)
+       ORDER BY name`,
       int(marketId), term, str(category, 40), str(category, 40)
     )
     .map((r) => ({ ...r, category_label: categoryLabel(r.category) }));
@@ -95,6 +96,19 @@ function setDirectoryHidden(actor, applicationId, hidden) {
   db.run('UPDATE applications SET hidden_from_directory = ?, updated_at = ? WHERE id = ?', hidden ? 1 : 0, nowIso(), a.id);
   markets.logActivity(actor, hidden ? 'directory.hidden' : 'directory.shown', `application ${a.id}`);
   return { ok: true, hidden: !!hidden };
+}
+
+// Correct a vendor's entry in one market's directory (ADM-40). Blank fields fall back to the business details.
+const DIRECTORY_CATEGORIES = ['', 'food', 'fashion', 'clothing', 'music', 'beauty', 'jewellery', 'crafts', 'art', 'services', 'other'];
+function editDirectoryEntry(actor, applicationId, body) {
+  const a = db.get('SELECT * FROM applications WHERE id = ?', int(applicationId));
+  if (!a) throw new HttpError(404, 'That application was not found.');
+  const name = str(body.name, 120);
+  const category = str(body.category, 40);
+  if (!DIRECTORY_CATEGORIES.includes(category)) throw new HttpError(400, 'Choose a category from the list.');
+  db.run('UPDATE applications SET directory_name = ?, directory_category = ?, updated_at = ? WHERE id = ?', name, category, nowIso(), a.id);
+  markets.logActivity(actor, 'directory.edited', `application ${a.id}`);
+  return { ok: true };
 }
 
 // ======================= MARKETPLACE =======================
@@ -537,7 +551,11 @@ function buyerChats(user) {
        WHERE c.buyer_id = ? ORDER BY c.last_message_at DESC`,
       user.id
     )
-    .map((c) => chatSummary(c, 'buyer'));
+    .map((c) => {
+      // The first message from the buyer holds the items they asked about (BUY-07).
+      const first = db.get("SELECT body, created_at FROM chat_messages WHERE chat_id = ? AND sender_role = 'buyer' ORDER BY id LIMIT 1", c.id);
+      return { ...chatSummary(c, 'buyer'), items: first ? first.body.slice(0, 300) : '', requested_at: first ? first.created_at : c.created_at };
+    });
 }
 
 function vendorChats(user, businessId = null) {
@@ -637,7 +655,7 @@ function updateBuyerAccount(user, body) {
 }
 
 module.exports = {
-  directoryCities, directoryMarkets, directoryVendors, vendorProfile, setDirectoryHidden,
+  directoryCities, directoryMarkets, directoryVendors, vendorProfile, setDirectoryHidden, editDirectoryEntry,
   subscriptionActive, subscriptionSummary, listingsPublic, listingDetail, plans, subscribe, confirmSubscription, startStoreSignup, cancelSubscription, runSubscriptionRenewals, activateSubscription,
   ownedBusiness, myBusinesses, saveBusiness, deleteBusiness, businessView,
   vendorApplications, vendorDashboard, bell, markBellRead, receipts,

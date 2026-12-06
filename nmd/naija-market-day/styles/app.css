@@ -1,6 +1,6 @@
 /* Naija Market Day app. Built on the mockup system in ../assets/site.css (loaded first).
    Portal shells follow admin-dashboard.html and vendor-dashboard.html. Every colour comes from the same tokens. */
-:root{--accent:var(--green);--page:#F6F8F7;--soft:#EEF4F0;--warn-bg:#FFF7E6;--warn-ink:#7A4A0A;--bad:#8A2A1C;--bad-bg:#FBEAE6;--ok-bg:#E7F5EC;--info-bg:#EAF2FB;--info-ink:#1F4E79;--radius:16px;--ease:cubic-bezier(.2,.7,.2,1)}
+:root{--lemon:#F2D84B;--accent:var(--green);--page:#F6F8F7;--soft:#EEF4F0;--warn-bg:#FFF7E6;--warn-ink:#7A4A0A;--bad:#8A2A1C;--bad-bg:#FBEAE6;--ok-bg:#E7F5EC;--info-bg:#EAF2FB;--info-ink:#1F4E79;--radius:16px;--ease:cubic-bezier(.2,.7,.2,1)}
 body.portal{background:var(--page);color:var(--ink)}
 body.page-public{background:var(--paper)}
 input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1.5px solid #D5DBD8;border-radius:12px;padding:11px 14px;width:100%;min-height:44px;transition:border-color .25s,box-shadow .25s}
@@ -336,3 +336,11 @@ form.inline label{margin-bottom:6px}
 .shell.dk .table-wrap tr{border-bottom-color:#21493A}
 .shell.dk .btn:not(.btn-ink):not(.primary){background:#1B4A38;color:var(--ink);border-color:#2F6B53}
 .shell.dk .btn:not(.btn-ink):not(.primary):hover{background:#245C47}
+
+/* Brand palette (GEN-08): lemon accent on the footer edge and the open-store call to action. */
+.site-footer{border-top:4px solid var(--lemon)}
+.site-footer a:hover{color:var(--lemon)}
+
+/* Online Stores: filters beside the listings, stacked on phones (WEB-03). */
+.market-square-grid{grid-template-columns:260px minmax(0,1fr);align-items:start}
+@media (max-width:800px){.market-square-grid{grid-template-columns:minmax(0,1fr)}}

@@ -7,6 +7,7 @@ const db = require('../db');
 const auth = require('../auth');
 const markets = require('../markets');
 const apps = require('../applications');
+const payments = require('../payments');
 const checkin = require('../checkin');
 const admin = require('../admin');
 const commerce = require('../commerce');
@@ -97,6 +98,7 @@ router.post('/admin/applications/:id/more-info', ...adminOnly, wrap(async (req, 
 router.post('/admin/applications/:id/decline', ...adminOnly, wrap(async (req, res) => res.json(await apps.decline(req.user, req.params.id))));
 router.post('/admin/applications/:id/move', ...adminOnly, wrap(async (req, res) => res.json(apps.moveBooth(req.user, req.params.id, (req.body || {}).booth_id))));
 router.post('/admin/applications/:id/notes', ...adminOnly, wrap(async (req, res) => res.json(apps.addNote(req.user, req.params.id, (req.body || {}).body))));
+router.put('/admin/applications/:id/directory-entry', ...adminOnly, wrap(async (req, res) => res.json(commerce.editDirectoryEntry(req.user, req.params.id, req.body || {}))));
 router.post('/admin/applications/:id/directory', ...adminOnly, wrap(async (req, res) => res.json(commerce.setDirectoryHidden(req.user, req.params.id, !!(req.body || {}).hidden))));
 router.post('/admin/applications/:id/refund', ...adminOnly, wrap(async (req, res) => res.json(await apps.refundPayment(req.user, req.params.id, (req.body || {}).note))));
 
@@ -120,14 +122,20 @@ router.get('/admin/payments', ...adminOnly, wrap(async (req, res) => {
   const params = [];
   let where = '1=1';
   if (req.query.market_id) { where += ' AND a.market_id = ?'; params.push(int(req.query.market_id)); }
-  res.json(db.all(
+  // Each Stripe payment or refund links to its record in the Stripe dashboard (ADM-37). Simulated payments have no link.
+  const stripeBase = 'https://dashboard.stripe.com/' + (payments.mode() === 'live' ? '' : 'test/');
+  const rows = db.all(
     `SELECT p.id, p.kind, p.amount_cents, p.status, p.provider, p.provider_ref, p.note, p.created_at,
        a.id AS application_id, b.name AS business, m.name AS market_name, bo.number AS booth
      FROM payments p LEFT JOIN applications a ON a.id = p.application_id LEFT JOIN businesses b ON b.id = a.business_id
      LEFT JOIN markets m ON m.id = a.market_id LEFT JOIN booths bo ON bo.id = a.booth_id
      WHERE ${where} AND p.kind IN ('booth_fee','refund') ORDER BY p.id DESC LIMIT 500`,
     ...params
-  ));
+  );
+  res.json(rows.map((r) => ({
+    ...r,
+    receipt_url: r.provider === 'stripe' && r.provider_ref ? stripeBase + (r.kind === 'refund' ? 'refunds/' : 'payments/') + r.provider_ref : null,
+  })));
 }));
 
 // ======================= ADMIN: DIRECTORY AND MARKETPLACE (ADM-38 to ADM-44) =======================

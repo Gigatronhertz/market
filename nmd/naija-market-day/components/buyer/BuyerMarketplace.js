@@ -30,7 +30,7 @@ export default function BuyerMarketplace() {
         <div className="grid grid-cards" style={{ marginTop: 18 }}>
           {rows.map((l) => (
             <div key={l.id} className="card stack" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ height: 160, background: '#EEF1EF' }}>{l.photo && <img src={l.photo} alt={l.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}</div>
+              <div style={{ height: 160, background: '#EEF1EF' }}>{l.photo && <img src={l.photo} alt={l.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}</div>
               <div style={{ padding: 14 }}>
                 <Link href={`/product/${l.id}`}><strong>{l.name}</strong></Link>
                 <div>{l.sale_price_cents ? <><s className="muted">{money(l.price_cents)}</s> {money(l.sale_price_cents)}</> : money(l.price_cents)}</div>

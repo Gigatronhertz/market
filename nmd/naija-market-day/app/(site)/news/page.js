@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { serverGet } from '@/lib/server-api';
 import NewsletterForm from '@/components/NewsletterForm';
+import BannerSlot from '@/components/BannerSlot';
 
 export const metadata = { title: 'News · Naija Market Day' };
 export const dynamic = 'force-dynamic';
@@ -11,6 +12,7 @@ export default async function News() {
   const posts = (await serverGet('/blog')) || [];
   return (
     <section className="section-tight">
+      <BannerSlot location="blog" />
       <article className="card lift" style={{ display: 'flex', flexWrap: 'wrap', padding: 0, overflow: 'hidden' }}>
         <img src={STORY} alt="Busy outdoor market" style={{ flex: '1 1 420px', minHeight: 320, maxHeight: 380, objectFit: 'cover' }} />
         <div style={{ flex: '1 1 380px', padding: 36, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
@@ -25,7 +27,7 @@ export default async function News() {
         <div className="grid grid-cards">
           {posts.map((p) => (
             <article key={p.slug} className="card lift" style={{ padding: 0, overflow: 'hidden' }}>
-              {p.image_url && <img src={p.image_url} alt="" style={{ height: 170, width: '100%', objectFit: 'cover' }} />}
+              {p.image_url && <img src={p.image_url} alt="" loading="lazy" style={{ height: 170, width: '100%', objectFit: 'cover' }} />}
               <div style={{ padding: 18 }}>
                 <Link href={`/news/${p.slug}`}><h3 style={{ fontSize: 22, margin: '6px 0' }}>{p.title}</h3></Link>
                 <p className="small muted" style={{ lineHeight: 1.5 }}>{p.excerpt}</p>

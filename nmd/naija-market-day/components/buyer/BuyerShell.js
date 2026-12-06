@@ -33,6 +33,7 @@ export default function BuyerShell({ children }) {
     ['/buyer', 'Marketplace'],
     ['/buyer/cart', 'Cart'],
     ['/buyer/messages', 'Messages'],
+    ['/buyer/requests', 'My requests'],
     ['/buyer/notifications', 'Notifications', unread],
     ['/buyer/account', 'Account'],
   ];

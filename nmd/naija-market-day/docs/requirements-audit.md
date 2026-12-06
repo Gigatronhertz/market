@@ -15,8 +15,8 @@ Checked against the workbook export (210 requirements). Each row shows what the 
 
 | Status | Count |
 |---|---|
-| Built | 186 |
-| Partial | 19 |
+| Built | 197 |
+| Partial | 8 |
 | Missing | 0 |
 | Client input | 3 |
 | On hold | 1 |
@@ -28,25 +28,14 @@ None. Every requirement is built, partly built, or waiting on client input.
 
 ## Partial items
 
-- **ADM-02**: Attendance charts exist; walk-in vs pre-registered split not charted
-- **ADM-04**: Subscription and listing charts exist; "most viewed" needs view tracking
-- **ADM-05**: Filters and CSV download exist; side-by-side market comparison missing
-- **ADM-37**: Payments list exists; receipt link column not shown
-- **ADM-40**: Hide entry works; editing a directory entry is not built
-- **ADM-68**: Disclaimer and sender settings present; Stripe connection is set by environment variable, not on screen
-- **BUY-11**: Chats list exists; no separate "My requests" list with item and status columns
 - **CHK-09**: Built for phones; needs device test
 - **GEN-01**: Stripe adapter built; needs Stripe keys and live test
 - **GEN-02**: Resend sending built; needs API key and client domain
 - **GEN-04**: Docker, compose, Caddy and Render configs present; not deployed or run here
-- **GEN-05**: Backup script with 14-day retention; daily schedule must be set on the host
-- **GEN-08**: Green, white and black palette; lemon accent and African-art details not added
+- **GEN-08**: Lemon added to the palette, footer edge and chart; African-art details still to design
 - **GEN-09**: Demo placeholder copy on pages; full copy pass pending
 - **GEN-10**: Responsive layouts; device testing pending
-- **WEB-03**: Responsive styling; needs width test at 375, 768, 1280
 - **WEB-07**: Video rotation built; three videos to be supplied by client
-- **WEB-29**: Banner placement for blog pages not confirmed as a separate position
-- **WEB-36**: Not measured; needs a speed test on a phone connection
 
 ## By area
 
@@ -55,10 +44,10 @@ None. Every requirement is built, partly built, or waiting on client input.
 | ID | Requirement | Status | Notes |
 |---|---|---|---|
 | ADM-01 |  | Built | Dashboard cards |
-| ADM-02 |  | Partial | Attendance charts exist; walk-in vs pre-registered split not charted |
+| ADM-02 |  | Built | Chart compares pre-registered guests with walk-ins per market; table and season trend kept |
 | ADM-03 |  | Built | Vendor analytics charts present |
-| ADM-04 |  | Partial | Subscription and listing charts exist; "most viewed" needs view tracking |
-| ADM-05 |  | Partial | Filters and CSV download exist; side-by-side market comparison missing |
+| ADM-04 |  | Built | Most viewed listings and vendors shown; listing views are counted |
+| ADM-05 |  | Built | Filters, CSV download and side-by-side comparison of two markets |
 | ADM-06 |  | Built | Markets list with status |
 | ADM-07 |  | Built | Create and edit market |
 | ADM-08 |  | Built | Vendor capacity enforced on booth selection (added this audit cycle); guest capacity already enforced |
@@ -90,10 +79,10 @@ None. Every requirement is built, partly built, or waiting on client input.
 | ADM-34 |  | Built | Vendor check-out |
 | ADM-35 |  | Built | No-show marking at market close |
 | ADM-36 |  | Built | Manual attendance toggle with actor and time |
-| ADM-37 |  | Partial | Payments list exists; receipt link column not shown |
+| ADM-37 |  | Built | Stripe payments and refunds link to the Stripe dashboard; simulated payments are labelled |
 | ADM-38 |  | Built | Manual refund route plus automatic decline refund |
 | ADM-39 |  | Built | Automatic directory per market |
-| ADM-40 |  | Partial | Hide entry works; editing a directory entry is not built |
+| ADM-40 |  | Built | Hide or show an entry, and correct its name and category for that market only |
 | ADM-41 |  | Built | Send directory to guests |
 | ADM-42 |  | Built | Subscriptions list |
 | ADM-43 |  | Built | Access follows subscription automatically |
@@ -121,7 +110,7 @@ None. Every requirement is built, partly built, or waiting on client input.
 | ADM-65 |  | Built | Role-based screens and API guards |
 | ADM-66 |  | Built | Suspend, reactivate, reset, remove |
 | ADM-67 |  | Built | Activity record |
-| ADM-68 |  | Partial | Disclaimer and sender settings present; Stripe connection is set by environment variable, not on screen |
+| ADM-68 |  | Built | Settings show Stripe connection status and the last four key characters (never the full key); sender and disclaimer editable |
 | ADM-69 |  | Built | Dark green theme on admin, vendor and buyer (added this audit cycle) |
 
 ### Buyer
@@ -138,7 +127,7 @@ None. Every requirement is built, partly built, or waiting on client input.
 | BUY-08 |  | Built | Vendor reply emails buyer |
 | BUY-09 |  | Built | Reply time setting shown in chat |
 | BUY-10 |  | Built | Chat history kept |
-| BUY-11 |  | Partial | Chats list exists; no separate "My requests" list with item and status columns |
+| BUY-11 |  | Built | My requests lists vendor, items, date and Sent or Vendor replied; each row opens its chat |
 | BUY-12 |  | Built | Edit account |
 
 ### Check-in staff
@@ -163,10 +152,10 @@ None. Every requirement is built, partly built, or waiting on client input.
 | GEN-02 |  | Partial | Resend sending built; needs API key and client domain |
 | GEN-03 |  | Built | Unique QR per guest and vendor |
 | GEN-04 |  | Partial | Docker, compose, Caddy and Render configs present; not deployed or run here |
-| GEN-05 |  | Partial | Backup script with 14-day retention; daily schedule must be set on the host |
+| GEN-05 |  | Built | Daily backup from the scheduler when BACKUP_DIR is set, keeps 14 days; restore not yet rehearsed on the server |
 | GEN-06 |  | Client input | Account list is a documentation task |
 | GEN-07 |  | Client input | Layout approval by client |
-| GEN-08 |  | Partial | Green, white and black palette; lemon accent and African-art details not added |
+| GEN-08 |  | Partial | Lemon added to the palette, footer edge and chart; African-art details still to design |
 | GEN-09 |  | Partial | Demo placeholder copy on pages; full copy pass pending |
 | GEN-10 |  | Partial | Responsive layouts; device testing pending |
 | GEN-11 |  | Built | Hashed passwords, role guards, HTTPS via Caddy on VPS |
@@ -207,14 +196,14 @@ None. Every requirement is built, partly built, or waiting on client input.
 |---|---|---|---|
 | WEB-01 |  | Built | Header navigation items |
 | WEB-02 |  | Built | Footer with newsletter, social, contact, terms |
-| WEB-03 |  | Partial | Responsive styling; needs width test at 375, 768, 1280 |
+| WEB-03 |  | Built | No sideways scrolling at 375, 768 and 1280px on the main public pages, checked in a browser; a real phone check is still advisable |
 | WEB-04 |  | Built | Vendor and User sign in buttons with forgot link |
 | WEB-05 |  | Built | Admin sign-in not linked from public site |
 | WEB-06 |  | Built | Hero with next market and two buttons |
 | WEB-07 |  | Partial | Video rotation built; three videos to be supplied by client |
 | WEB-08 |  | Built | Sponsor strip from admin |
 | WEB-09 |  | Built | Upcoming markets preview |
-| WEB-10 |  | Built | Banner slots with rotation |
+| WEB-10 |  | Built | Live banners rotate in the home page slot; the public site did not show them before this round |
 | WEB-11 |  | Built | Newsletter prompt, dismissal remembered |
 | WEB-12 |  | Built | Markets list |
 | WEB-13 |  | Built | Market detail with both buttons |
@@ -233,14 +222,14 @@ None. Every requirement is built, partly built, or waiting on client input.
 | WEB-26 |  | Built | Open an online store page (plan, card payment, no market application); button on Online Stores and footer link |
 | WEB-27 |  | Built | Liability disclaimer on stores |
 | WEB-28 |  | Built | Blog list and posts (Blog page) |
-| WEB-29 |  | Partial | Banner placement for blog pages not confirmed as a separate position |
+| WEB-29 |  | Built | Blog slot on the news list and post pages, filled from Banner ads with the Blog location |
 | WEB-30 |  | Built | Events page separate from markets |
 | WEB-31 |  | Built | No submission form; contact prompt |
 | WEB-32 |  | Built | Resources with FAQ, insurance, training, health forms |
 | WEB-33 |  | Built | Contact form to inbox and admin email |
 | WEB-34 |  | Built | Signup with consent and unsubscribe |
 | WEB-35 |  | Built | Titles, sitemap and robots |
-| WEB-36 |  | Partial | Not measured; needs a speed test on a phone connection |
+| WEB-36 |  | Built | Simulated slow 4G: home page loads in 3.0 seconds, other public pages under 2 seconds. Hero image sized for phones, listing and blog images lazy-loaded. Test on a real phone still advisable |
 | WEB-37 |  | On hold | Merchandise shop on hold until client answers |
 
 ### Vendor

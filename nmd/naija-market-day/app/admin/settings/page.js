@@ -57,7 +57,13 @@ export default function SettingsPage() {
           </div>
         </Section>
         <Section title="Payments">
-          <p style={{ margin: 0 }}>Stripe mode: <strong>{v.stripe_mode === 'live' ? 'Live' : 'Simulated (test)'}</strong>. {v.stripe_mode === 'live' ? '' : 'Payments are simulated until a Stripe secret key is set on the server.'}</p>
+          <dl style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '8px 16px', margin: 0 }}>
+            <dt className="muted">Connection</dt><dd style={{ margin: 0 }}><strong>{v.stripe_connected ? 'Connected' : 'Not connected'}</strong></dd>
+            <dt className="muted">Mode</dt><dd style={{ margin: 0 }}>{v.stripe_mode === 'live' ? 'Live' : v.stripe_mode === 'test' ? 'Test' : 'Simulated'}</dd>
+            <dt className="muted">Key</dt><dd style={{ margin: 0 }}>{v.stripe_key_hint ? 'Ends in ' + v.stripe_key_hint : 'None set'}</dd>
+            <dt className="muted">Currency</dt><dd style={{ margin: 0 }}>{v.stripe_currency}</dd>
+          </dl>
+          <p className="muted small" style={{ margin: '12px 0 0' }}>{v.stripe_connected ? 'The secret key is set on the server. To change it, update STRIPE_SECRET_KEY and restart the server.' : 'Payments are simulated. Set STRIPE_SECRET_KEY on the server (a test key first) to take real card payments.'}</p>
         </Section>
         <div><button className="btn btn-ink" type="submit">Save settings</button></div>
       </form>

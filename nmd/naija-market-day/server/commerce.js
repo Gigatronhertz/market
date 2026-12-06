@@ -171,13 +171,13 @@ async function subscribe(user, businessId, planCode) {
   if (hasTrial) {
     db.run("INSERT INTO subscriptions (business_id, plan_code, status, started_at, renews_at, created_at) VALUES (?, ?, 'trial', ?, ?, ?)",
       biz.id, plan.code, at, addDays(at, plan.free_days), at);
-    notify.addBell(user.id, 'Marketplace is on', `${biz.name}: free period of ${plan.free_days} days`, '/app/vendor.html#/marketplace');
+    notify.addBell(user.id, 'Marketplace is on', `${biz.name}: free period of ${plan.free_days} days`, '/vendor/marketplace');
     notify.sendTemplate('subscription_update', user.email, { name: user.name, message: `Your free starting period of ${plan.free_days} days has begun. It ends on ${addDays(at, plan.free_days).slice(0, 10)}.` });
     return { status: 'trial', renews_at: addDays(at, plan.free_days) };
   }
   const result = await payments.startCharge({
     kind: 'subscription', ref: biz.id, description: `Marketplace ${plan.name}: ${biz.name}`,
-    amount_cents: plan.price_cents, successPath: '/app/vendor.html#/marketplace', cancelPath: '/app/vendor.html#/marketplace',
+    amount_cents: plan.price_cents, successPath: '/vendor/marketplace', cancelPath: '/vendor/marketplace',
   });
   if (result.status === 'failed') throw new HttpError(402, 'The payment did not go through. Try again.');
   if (result.status === 'pending') return { redirect: result.checkout_url, status: 'pending' };
@@ -191,7 +191,7 @@ function activateSubscription(biz, plan, provider, ref, user) {
     biz.id, plan.code, at, addDays(at, plan.period_days), at);
   db.run("INSERT INTO payments (subscription_id, kind, amount_cents, status, provider, provider_ref, triggered_by, note, created_at) VALUES (NULL, 'subscription', ?, 'succeeded', ?, ?, ?, ?, ?)",
     plan.price_cents, provider, ref, user ? user.id : null, `${biz.name}: ${plan.name}`, at);
-  if (user) notify.addBell(user.id, 'Marketplace subscription started', `${biz.name}, ${plan.name}`, '/app/vendor.html#/marketplace');
+  if (user) notify.addBell(user.id, 'Marketplace subscription started', `${biz.name}, ${plan.name}`, '/vendor/marketplace');
 }
 
 async function cancelSubscription(user, businessId) {
@@ -211,7 +211,7 @@ async function runSubscriptionRenewals() {
     if (s.status === 'trial' || s.status === 'active') {
       const plan = db.get('SELECT * FROM plans WHERE code = ?', s.plan_code);
       if (!s.cancel_at_period_end && plan) {
-        const result = await payments.startCharge({ kind: 'subscription', ref: s.business_id, description: `Marketplace renewal: ${s.biz_name}`, amount_cents: plan.price_cents, successPath: '/app/vendor.html#/marketplace', cancelPath: '/app/vendor.html#/marketplace' });
+        const result = await payments.startCharge({ kind: 'subscription', ref: s.business_id, description: `Marketplace renewal: ${s.biz_name}`, amount_cents: plan.price_cents, successPath: '/vendor/marketplace', cancelPath: '/vendor/marketplace' });
         if (result.status === 'succeeded') {
           db.run("UPDATE subscriptions SET status='active', renews_at=?, started_at=? WHERE id=?", addDays(now, plan.period_days), now, s.id);
           db.run("INSERT INTO payments (kind, amount_cents, status, provider, provider_ref, note, created_at) VALUES ('subscription', ?, 'succeeded', ?, ?, ?, ?)", plan.price_cents, result.provider, result.ref, `Renewal: ${s.biz_name}`, now);
@@ -221,7 +221,7 @@ async function runSubscriptionRenewals() {
       }
     }
     db.run("UPDATE subscriptions SET status='lapsed' WHERE id = ?", s.id);
-    if (s.owner_user_id) notify.addBell(s.owner_user_id, 'Marketplace listings are offline', s.biz_name, '/app/vendor.html#/marketplace');
+    if (s.owner_user_id) notify.addBell(s.owner_user_id, 'Marketplace listings are offline', s.biz_name, '/vendor/marketplace');
     notify.sendTemplate('subscription_update', s.owner_email, { name: '', message: `Your Marketplace subscription for ${s.biz_name} has lapsed. New chats are paused and listings are offline until you renew.` });
   }
   return due.length;
@@ -463,8 +463,8 @@ function proceedWithVendor(user, businessId, acknowledged) {
     db.run(`DELETE FROM cart_items WHERE buyer_id = ? AND listing_id IN (SELECT id FROM listings WHERE business_id = ?)`, user.id, biz.id);
   });
   const listingLines = items.map((i) => `${i.name} x${i.qty}`).join(', ');
-  if (biz.owner_user_id) notify.addBell(biz.owner_user_id, 'New buyer request', listingLines, '/app/vendor.html#/messages/' + chatId);
-  notify.sendTemplate('buyer_chat_started', biz.email || biz.owner_email, { name: biz.contact_person, message: listingLines, link: notify.appUrl('/app/vendor.html#/messages/' + chatId) });
+  if (biz.owner_user_id) notify.addBell(biz.owner_user_id, 'New buyer request', listingLines, '/vendor/messages/' + chatId);
+  notify.sendTemplate('buyer_chat_started', biz.email || biz.owner_email, { name: biz.contact_person, message: listingLines, link: notify.appUrl('/vendor/messages/' + chatId) });
   return { chat_id: Number(chatId), expected_reply_hours: reply };
 }
 
@@ -546,7 +546,7 @@ function postMessage(user, chatId, role, body, paymentLink = null) {
     db.run("INSERT INTO chat_messages (chat_id, sender_role, sender_id, body, created_at) VALUES (?, 'buyer', ?, ?, ?)", c.id, user.id, text, at);
     db.run('UPDATE chats SET last_message_at = ?, buyer_last_read_at = ? WHERE id = ?', at, at, c.id);
     const bizEmail = c.biz_email;
-    if (bizEmail) notify.sendTemplate('buyer_chat_started', bizEmail, { name: '', message: text, link: notify.appUrl('/app/vendor.html#/messages/' + c.id) });
+    if (bizEmail) notify.sendTemplate('buyer_chat_started', bizEmail, { name: '', message: text, link: notify.appUrl('/vendor/messages/' + c.id) });
     return { ok: true };
   }
   const isVendor = c.biz_owner === user.id || (c.biz_email || '').toLowerCase() === user.email.toLowerCase();
@@ -561,8 +561,8 @@ function postMessage(user, chatId, role, body, paymentLink = null) {
   db.run('UPDATE chats SET last_message_at = ?, vendor_last_read_at = ? WHERE id = ?', at, at, c.id);
   const buyer = db.get('SELECT * FROM users WHERE id = ?', c.buyer_id);
   if (buyer) {
-    notify.notifyEmail(buyer.email, 'vendor_replied', { name: buyer.name, business_name: c.business_name, link: notify.appUrl('/app/buyer.html#/messages/' + c.id) }, {
-      title: `${c.business_name} replied`, body: text.slice(0, 80), link: '/app/buyer.html#/messages/' + c.id,
+    notify.notifyEmail(buyer.email, 'vendor_replied', { name: buyer.name, business_name: c.business_name, link: notify.appUrl('/buyer/messages/' + c.id) }, {
+      title: `${c.business_name} replied`, body: text.slice(0, 80), link: '/buyer/messages/' + c.id,
     });
   }
   return { ok: true };

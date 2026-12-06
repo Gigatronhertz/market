@@ -4,6 +4,7 @@ import { MarketCard } from '@/components/Works';
 import { fmtDate } from '@/lib/format';
 import NewsletterForm from '@/components/NewsletterForm';
 import { icon } from '@/components/Icon';
+import HeroMedia from '@/components/HeroMedia';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,7 @@ export default async function Home() {
   return (
     <>
       <section className="hero-app" aria-label="Welcome">
-        <img className="poster" src={HERO} alt="" />
+        <HeroMedia poster={HERO} />
         <div className="wrap hero-copy">
           <div className="eyebrow-light">{next ? `${next.city} · ${fmtDate(next.date)}` : 'Brampton · Edmonton · Winnipeg · Online'}</div>
           <h1 style={{ marginTop: 16 }}>

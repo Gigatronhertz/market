@@ -82,7 +82,7 @@ router.post('/newsletter', wrap(async (req, res) => {
   const token = existing ? existing.token : randomToken(16);
   if (existing) db.run('UPDATE subscribers SET unsubscribed_at = NULL, consent_at = ? WHERE id = ?', nowIso(), existing.id);
   else db.run('INSERT INTO subscribers (email, token, consent_at, created_at) VALUES (?, ?, ?, ?)', email, token, nowIso(), nowIso());
-  notify.sendTemplate('newsletter_confirm', email, { unsubscribe_link: notify.appUrl('/app/unsubscribe.html?t=' + token) });
+  notify.sendTemplate('newsletter_confirm', email, { unsubscribe_link: notify.appUrl('/unsubscribe?t=' + token) });
   res.status(201).json({ ok: true });
 }));
 router.post('/newsletter/unsubscribe', wrap(async (req, res) => {
@@ -135,7 +135,7 @@ router.post('/auth/password/forgot', wrap(async (req, res) => {
   const user = db.get('SELECT * FROM users WHERE email = ? COLLATE NOCASE', e);
   if (user && user.status !== 'removed') {
     const token = auth.issueSetupToken(user.id, 1);
-    notify.sendTemplate('password_reset', user.email, { name: user.name, link: notify.appUrl('/app/set-password.html?t=' + token) });
+    notify.sendTemplate('password_reset', user.email, { name: user.name, link: notify.appUrl('/set-password?t=' + token) });
   }
   res.json({ ok: true });
 }));

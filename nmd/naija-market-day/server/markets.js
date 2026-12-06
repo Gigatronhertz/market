@@ -133,7 +133,7 @@ function guestVars(m, guest) {
     city: m.city,
     market_date: m.date,
     venue: m.venue,
-    qr_link: notify.appUrl('/app/ticket.html?t=' + guest.qr_token),
+    qr_link: notify.appUrl('/tickets/' + guest.qr_token),
   };
 }
 

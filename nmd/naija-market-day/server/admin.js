@@ -179,10 +179,10 @@ function sampleVars(m) {
   return {
     first_name: 'Ama', name: 'Ama Mensah', business_name: 'Ama Kitchen', market_name: m ? m.name : 'Sample Market',
     city: m ? m.city : 'Sample City', market_date: m ? m.date : '2026-12-05', venue: m ? m.venue : 'Sample venue',
-    booth_number: '12', start_time: m ? m.start_time : '10:00', qr_link: notify.appUrl('/app/ticket.html?t=sample'),
-    link: notify.appUrl('/app/'), directory_link: notify.appUrl('/app/directory.html#/market/' + (m ? m.id : 1)),
+    booth_number: '12', start_time: m ? m.start_time : '10:00', qr_link: notify.appUrl('/tickets/sample'),
+    link: notify.appUrl('/'), directory_link: notify.appUrl('/directory/' + (m ? m.id : 1)),
     code: '123456', minutes: 10, hours: 48, message: 'Sample message', amount: '250.00', role: 'Check-in staff',
-    subject: 'Sample subject', unsubscribe_link: notify.appUrl('/app/unsubscribe.html?t=sample'), topic: 'Sample', email: 'sample@example.com',
+    subject: 'Sample subject', unsubscribe_link: notify.appUrl('/unsubscribe?t=sample'), topic: 'Sample', email: 'sample@example.com',
     title: 'Sample event', event_date: '2026-12-01', place: 'Sample place', listing_name: 'Sample listing', first_name_fallback: 'there',
   };
 }
@@ -247,7 +247,7 @@ function sendDirectoryToGuests(actor, marketId) {
   if (!m) throw new HttpError(404, 'That market was not found.');
   const guests = recipients('guests', m.id);
   for (const g of guests) {
-    notify.sendTemplate('directory_email', g.email, { name: g.name, market_name: m.name, directory_link: notify.appUrl('/app/directory.html#/market/' + m.id) });
+    notify.sendTemplate('directory_email', g.email, { name: g.name, market_name: m.name, directory_link: notify.appUrl('/directory/' + m.id) });
   }
   markets.logActivity(actor, 'directory.emailed', `${guests.length} guests of ${m.name}`);
   return { sent: guests.length };
@@ -411,7 +411,7 @@ function decideEvent(actor, id, decision) {
   const submitter = e.submitted_by ? db.get('SELECT * FROM users WHERE id = ?', e.submitted_by) : null;
   if (submitter && status === 'approved') {
     notify.sendTemplate('event_published', submitter.email, { name: submitter.name, title: e.title });
-    notify.addBell(submitter.id, 'Your event is published', e.title, '/app/events.html');
+    notify.addBell(submitter.id, 'Your event is published', e.title, '/events');
   }
   markets.logActivity(actor, 'event.' + status, e.title);
   return db.get('SELECT * FROM community_events WHERE id = ?', e.id);
@@ -483,7 +483,7 @@ function inviteStaff(actor, body) {
   const userId = Number(info.lastInsertRowid);
   if (role === 'staff' && Array.isArray(body.market_ids)) assignMarkets(userId, body.market_ids);
   const token = auth.issueSetupToken(userId, 72);
-  notify.sendTemplate('staff_invite', email, { name, role: role === 'admin' ? 'an admin' : 'check-in staff', link: notify.appUrl('/app/set-password.html?t=' + token) });
+  notify.sendTemplate('staff_invite', email, { name, role: role === 'admin' ? 'an admin' : 'check-in staff', link: notify.appUrl('/set-password?t=' + token) });
   markets.logActivity(actor, 'user.invited', `${email} as ${role}`);
   return { id: userId, email, role };
 }
@@ -513,7 +513,7 @@ async function userAction(actor, userId, action) {
     db.run('DELETE FROM sessions WHERE user_id = ?', u.id);
   } else if (action === 'reset') {
     const token = auth.issueSetupToken(u.id, 1);
-    notify.sendTemplate('password_reset', u.email, { name: u.name, link: notify.appUrl('/app/set-password.html?t=' + token) });
+    notify.sendTemplate('password_reset', u.email, { name: u.name, link: notify.appUrl('/set-password?t=' + token) });
   } else throw new HttpError(400, 'Unknown action.');
   if (action === 'suspend' || action === 'remove') db.run('DELETE FROM sessions WHERE user_id = ?', u.id);
   markets.logActivity(actor, 'user.' + action, u.email);
@@ -591,7 +591,7 @@ function hideListing(actor, id, hidden, reason) {
   db.run('UPDATE listings SET hidden = ?, hidden_reason = ?, updated_at = ? WHERE id = ?', hidden ? 1 : 0, hidden ? str(reason, 300) : '', nowIso(), l.id);
   if (hidden) {
     notify.sendTemplate('listing_hidden', l.owner_email, { name: '', listing_name: l.name, message: str(reason, 300) || 'Not specified' });
-    if (l.owner_user_id) notify.addBell(l.owner_user_id, 'A listing was hidden', l.name, '/app/vendor.html#/marketplace');
+    if (l.owner_user_id) notify.addBell(l.owner_user_id, 'A listing was hidden', l.name, '/vendor/marketplace');
   }
   markets.logActivity(actor, hidden ? 'listing.hidden' : 'listing.shown', l.name);
   return { ok: true };

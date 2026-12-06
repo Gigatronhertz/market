@@ -12,7 +12,7 @@ function call(path, opts = {}) {
   return api(path, { ...opts, token: token || undefined });
 }
 
-export default function SellWizard({ markets, presetMarket = '', presetEmail = '' }) {
+export default function SellWizard({ markets, presetMarket = '', presetEmail = '', resume = null }) {
   const toast = useToast();
   const [step, setStep] = useState(1);
   const [app, setApp] = useState(null);
@@ -23,6 +23,26 @@ export default function SellWizard({ markets, presetMarket = '', presetEmail = '
 
   useEffect(() => {
     api('/auth/me').then((r) => setMe(r.user)).catch(() => {});
+  }, []);
+
+  // Returning from an emailed link (VEN-13, NOT-04, NOT-12), or from Stripe after paying (VEN-22, VEN-23).
+  useEffect(() => {
+    if (!resume || !resume.id || !resume.token) {
+      if (resume && resume.cancelled) toast('Payment was cancelled. Your booth is still held while you decide.', true);
+      return;
+    }
+    sessionStorage.setItem(TOKEN_KEY, resume.token);
+    (async () => {
+      try {
+        if (resume.sessionId) {
+          await call('/apply/' + resume.id + '/payment/confirm', { method: 'POST', body: { session_id: resume.sessionId } });
+        }
+        const a = await call('/apply/' + resume.id);
+        setApp(a);
+        setStep(a.payment_status === 'paid' ? 4 : a.step === 'details' ? 1 : a.step === 'category' ? 2 : 3);
+      } catch (err) { setError(err.message); }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function run(fn) {

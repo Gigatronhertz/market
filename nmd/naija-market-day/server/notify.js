@@ -1,9 +1,8 @@
 'use strict';
 // Notifications: template rendering, the outbox, in-app bell items and SMS gating.
 //
-// Emails and SMS are written to the `outbox` table with status "logged". A sending
-// service (SMTP, SendGrid, Twilio...) is not connected yet: connect one by implementing
-// deliver() below. Until then the admin Messaging > Outbox screen shows exactly what would be sent.
+// Emails and SMS are written to the `outbox` table. Email is sent through Resend when RESEND_API_KEY is set
+// (see deliver below); otherwise rows stay "logged" and the admin Messaging > Outbox screen shows what would be sent.
 
 const db = require('./db');
 const { nowIso, HttpError } = require('./util');
@@ -27,9 +26,30 @@ function getTemplate(key) {
   return db.get('SELECT * FROM notification_templates WHERE key = ?', key);
 }
 
-// Deliver a rendered message. Replace the body of this function when a sender is connected.
+// Email sending (GEN-02). With RESEND_API_KEY set, email goes out through Resend and the
+// outbox row is marked sent or failed. Without it, emails stay "logged" so the admin
+// Messaging > Outbox screen still shows exactly what would be sent. MAIL_FROM is the sender
+// address on the client domain, for example "Naija Market Day <hello@example.com>".
+const RESEND_KEY = process.env.RESEND_API_KEY || '';
+const MAIL_FROM = process.env.MAIL_FROM || 'Naija Market Day <onboarding@resend.dev>';
+
+function setStatus(id, status) {
+  db.run('UPDATE outbox SET status = ? WHERE id = ?', status, id);
+}
+
 function deliver(row) {
-  return 'logged';
+  if (row.channel !== 'email' || !RESEND_KEY) return 'logged';
+  fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: MAIL_FROM, to: [row.to_address], subject: row.subject || '(no subject)', text: row.body || '' }),
+  })
+    .then((r) => setStatus(row.id, r.ok ? 'sent' : 'failed'))
+    .catch((err) => {
+      console.error('[email] send failed', row.id, err && err.message);
+      setStatus(row.id, 'failed');
+    });
+  return 'sending';
 }
 
 function queue({ channel = 'email', to, subject = '', body, templateKey = null }) {

@@ -61,7 +61,7 @@ if (require.main === module) {
   const port = Number(process.env.PORT || 3000);
   app.listen(port, () => {
     console.log(`Naija Market Day running on http://localhost:${port}`);
-    console.log(`Admin sign-in: /app/admin-login.html`);
+    console.log(`Admin sign-in: /admin/login`);
     if (created) {
       console.log('--- First admin account created ---');
       console.log(`Email:    ${created.email}`);

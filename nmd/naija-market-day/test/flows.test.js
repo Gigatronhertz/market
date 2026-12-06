@@ -155,7 +155,7 @@ test('full platform flow', async () => {
   assert.ok(welcome.length >= 1, 'welcome email with set-password link');
   const setupToken = tokenFrom(welcome[0].body + ' ' + welcome[0].body.replace(/\n/g, ' '));
   assert.ok(setupToken || welcome[0].body.includes('set-password'), 'setup link present');
-  const linkMatch = /set-password\.html\?t=([A-Za-z0-9_-]+)/.exec(welcome[0].body);
+  const linkMatch = /set-password\?t=([A-Za-z0-9_-]+)/.exec(welcome[0].body);
   assert.ok(linkMatch, 'token in welcome link');
 
   // Invited vendors cannot sign in until they set a password.
@@ -197,7 +197,7 @@ test('full platform flow', async () => {
   r = await call('POST', '/admin/users/invite', { as: 'admin', body: { email: 'gate@test.local', name: 'Gate Staff', role: 'staff', market_ids: [mid] } });
   expectOk(r, 'invite staff');
   const staffInvite = outboxFor('gate@test.local', 'invited');
-  const staffToken = /set-password\.html\?t=([A-Za-z0-9_-]+)/.exec(staffInvite[0].body)[1];
+  const staffToken = /set-password\?t=([A-Za-z0-9_-]+)/.exec(staffInvite[0].body)[1];
   r = await call('POST', '/auth/password/set', { body: { token: staffToken, password: 'gate-pass-123' }, as: 'setpw' });
   expectOk(r, 'staff set password');
   r = await call('POST', '/auth/login', { body: { email: 'gate@test.local', password: 'gate-pass-123', portal: 'staff' }, as: 'staff' });

@@ -105,7 +105,7 @@ function startApplication({ market_id, email }) {
     m.id, e, now, now, sha256(token), now, now
   );
   const app = db.get('SELECT * FROM applications WHERE id = ?', info.lastInsertRowid);
-  notify.sendTemplate('application_unfinished', e, { market_name: m.name, link: notify.appUrl('/app/apply.html?t=' + token) }, {});
+  notify.sendTemplate('application_unfinished', e, { market_name: m.name, link: notify.appUrl('/sell?application=' + app.id + '&t=' + token) }, {});
   return { needs_sign_in: false, application_id: app.id, token, app: appView(app) };
 }
 
@@ -282,7 +282,7 @@ function joinWaitlist(app, tier) {
   const biz = businessOf(app);
   const m = markets.getMarketRow(app.market_id);
   notify.notifyEmail(app.owner_email, 'waitlist_joined', { name: biz ? biz.contact_person : '', market_name: m.name }, {
-    title: 'You joined the waitlist', body: `${m.name}, ${t}`, link: '/app/vendor.html#/applications',
+    title: 'You joined the waitlist', body: `${m.name}, ${t}`, link: '/vendor/applications',
   });
   return db.get('SELECT * FROM applications WHERE id = ?', app.id);
 }
@@ -315,8 +315,8 @@ async function pay(app, actorLabel = 'vendor') {
     ref: fresh.id,
     description: `${m.name}: booth ${booth.number} (${booth.tier})`,
     amount_cents: booth.price_cents,
-    successPath: `/app/apply.html?paid=${fresh.id}`,
-    cancelPath: '/app/apply.html?cancelled=1',
+    successPath: `/sell?application=${fresh.id}&paid=1`,
+    cancelPath: '/sell?cancelled=1',
   });
   if (result.status === 'failed') {
     recordPayment(fresh.id, 'booth_fee', booth.price_cents, 'failed', result.provider, null, actorLabel, 'Payment declined');
@@ -367,7 +367,7 @@ function completeBoothPayment(appId, providerRef, provider, label) {
     );
     user = db.get('SELECT * FROM users WHERE id = ?', info.lastInsertRowid);
     const token = auth.issueSetupToken(user.id, 72);
-    notify.sendTemplate('vendor_welcome', user.email, { name: contact, market_name: m.name, link: notify.appUrl('/app/set-password.html?t=' + token) });
+    notify.sendTemplate('vendor_welcome', user.email, { name: contact, market_name: m.name, link: notify.appUrl('/set-password?t=' + token) });
   } else if (!auth.rolesOf(user).includes('vendor')) {
     db.run("UPDATE users SET roles = roles || ',vendor' WHERE id = ?", user.id);
   }
@@ -378,9 +378,9 @@ function completeBoothPayment(appId, providerRef, provider, label) {
   const vars = { name: contact, market_name: m.name, amount: (booth.price_cents / 100).toFixed(2), booth_number: booth.number };
   notify.sendTemplate('payment_receipt', app.owner_email, vars);
   notify.sendTemplate('application_received', app.owner_email, vars);
-  notify.addBell(user.id, 'Application under review', `${m.name}, booth ${booth.number}`, '/app/vendor.html#/applications');
+  notify.addBell(user.id, 'Application under review', `${m.name}, booth ${booth.number}`, '/vendor/applications');
   for (const admin of db.all("SELECT email FROM users WHERE roles LIKE '%admin%' AND status = 'active'")) {
-    notify.sendTemplate('admin_new_application', admin.email, { business_name: biz ? biz.name : '', market_name: m.name, link: notify.appUrl('/app/admin.html#/applications/' + app.id) });
+    notify.sendTemplate('admin_new_application', admin.email, { business_name: biz ? biz.name : '', market_name: m.name, link: notify.appUrl('/admin/applications/' + app.id) });
   }
   return db.get('SELECT * FROM applications WHERE id = ?', app.id);
 }
@@ -390,7 +390,7 @@ function completeBoothPayment(appId, providerRef, provider, label) {
 function resubmit(app) {
   if (app.status !== 'more_info') throw new HttpError(409, 'Nothing is waiting for your reply on this application.');
   db.run("UPDATE applications SET status = 'under_review', updated_at = ? WHERE id = ?", nowIso(), app.id);
-  notify.addBell(app.owner_user_id || 0, 'Application resubmitted', markets.getMarketRow(app.market_id).name, '/app/vendor.html#/applications');
+  notify.addBell(app.owner_user_id || 0, 'Application resubmitted', markets.getMarketRow(app.market_id).name, '/vendor/applications');
   return db.get('SELECT * FROM applications WHERE id = ?', app.id);
 }
 
@@ -458,9 +458,9 @@ function approve(actor, id) {
   const booth = db.get('SELECT * FROM booths WHERE id = ?', app.booth_id);
   const m = markets.getMarketRow(app.market_id);
   const biz = businessOf(app);
-  const vars = { name: biz ? biz.contact_person : '', first_name: '', market_name: m.name, market_date: m.date, venue: m.venue, booth_number: booth.number, start_time: m.start_time, qr_link: notify.appUrl('/app/vendor.html#/applications/' + app.id) };
+  const vars = { name: biz ? biz.contact_person : '', first_name: '', market_name: m.name, market_date: m.date, venue: m.venue, booth_number: booth.number, start_time: m.start_time, qr_link: notify.appUrl('/vendor/applications/' + app.id) };
   notify.notifyEmail(app.owner_email, 'application_approved', vars, {
-    title: `Approved: booth ${booth.number} at ${m.name}`, body: 'Your vendor QR code is ready', link: '/app/vendor.html#/applications/' + app.id,
+    title: `Approved: booth ${booth.number} at ${m.name}`, body: 'Your vendor QR code is ready', link: '/vendor/applications/' + app.id,
   });
   markets.logActivity(actor, 'application.approved', `${biz ? biz.name : app.owner_email} at ${m.name}`);
   return appDetail(app.id);
@@ -474,8 +474,8 @@ function requestMoreInfo(actor, id, note) {
   db.run("UPDATE applications SET status='more_info', more_info_note=?, updated_at=? WHERE id=?", message, nowIso(), app.id);
   const m = markets.getMarketRow(app.market_id);
   const biz = businessOf(app);
-  notify.notifyEmail(app.owner_email, 'more_info_requested', { name: biz ? biz.contact_person : '', market_name: m.name, message, link: notify.appUrl('/app/vendor.html#/applications/' + app.id) }, {
-    title: 'More information needed', body: m.name, link: '/app/vendor.html#/applications/' + app.id,
+  notify.notifyEmail(app.owner_email, 'more_info_requested', { name: biz ? biz.contact_person : '', market_name: m.name, message, link: notify.appUrl('/vendor/applications/' + app.id) }, {
+    title: 'More information needed', body: m.name, link: '/vendor/applications/' + app.id,
   });
   markets.logActivity(actor, 'application.more_info', `${app.id}: ${message.slice(0, 80)}`);
   return appDetail(app.id);
@@ -508,7 +508,7 @@ async function decline(actor, id) {
   const m = markets.getMarketRow(app.market_id);
   const biz = businessOf(app);
   notify.notifyEmail(app.owner_email, 'application_declined', { name: biz ? biz.contact_person : '', market_name: m.name, amount: (refundAmount / 100).toFixed(2) }, {
-    title: 'Application declined', body: refundAmount ? 'Your booth fee was refunded' : m.name, link: '/app/vendor.html#/applications/' + app.id,
+    title: 'Application declined', body: refundAmount ? 'Your booth fee was refunded' : m.name, link: '/vendor/applications/' + app.id,
   });
   markets.logActivity(actor, 'application.declined', `${app.id} ${m.name}`);
   return appDetail(app.id);
@@ -529,8 +529,8 @@ function moveBooth(actor, id, boothId) {
     db.run('UPDATE applications SET booth_id = ?, updated_at = ? WHERE id = ?', target.id, nowIso(), app.id);
   });
   const m = markets.getMarketRow(app.market_id);
-  notify.notifyEmail(app.owner_email, 'application_approved', { name: '', market_name: m.name, booth_number: target.number, market_date: m.date, venue: m.venue, qr_link: notify.appUrl('/app/vendor.html#/applications/' + app.id) }, {
-    title: `Your booth is now ${target.number}`, body: m.name, link: '/app/vendor.html#/applications/' + app.id,
+  notify.notifyEmail(app.owner_email, 'application_approved', { name: '', market_name: m.name, booth_number: target.number, market_date: m.date, venue: m.venue, qr_link: notify.appUrl('/vendor/applications/' + app.id) }, {
+    title: `Your booth is now ${target.number}`, body: m.name, link: '/vendor/applications/' + app.id,
   });
   markets.logActivity(actor, 'application.moved', `${app.id}: ${old.number} to ${target.number}`);
   return appDetail(app.id);
@@ -561,8 +561,8 @@ function offerWaitlist(actor, waitlistId, boothId) {
   const app = db.get('SELECT * FROM applications WHERE id = ?', w.application_id);
   const m = markets.getMarketRow(app.market_id);
   const biz = businessOf(app);
-  notify.notifyEmail(app.owner_email, 'waitlist_offer', { name: biz ? biz.contact_person : '', market_name: m.name, hours, link: notify.appUrl('/app/apply.html?t=' + token) }, {
-    title: `A booth is available at ${m.name}`, body: `${booth.number}, accept terms and pay within ${hours} hours`, link: '/app/vendor.html#/applications/' + app.id,
+  notify.notifyEmail(app.owner_email, 'waitlist_offer', { name: biz ? biz.contact_person : '', market_name: m.name, hours, link: notify.appUrl('/sell?application=' + app.id + '&t=' + token) }, {
+    title: `A booth is available at ${m.name}`, body: `${booth.number}, accept terms and pay within ${hours} hours`, link: '/vendor/applications/' + app.id,
   });
   markets.logActivity(actor, 'waitlist.offered', `${booth.number} to application ${app.id}`);
   return { ok: true, application_id: app.id, booth: booth.number, hold_hours: hours };
@@ -573,7 +573,7 @@ function remindUnfinished(app, actor = null) {
   const m = markets.getMarketRow(app.market_id);
   const token = randomToken(24);
   db.run('UPDATE applications SET resume_token_hash = ?, reminders_sent = reminders_sent + 1, last_reminder_at = ? WHERE id = ?', sha256(token), nowIso(), app.id);
-  notify.sendTemplate('application_unfinished', app.owner_email, { market_name: m.name, link: notify.appUrl('/app/apply.html?t=' + token) });
+  notify.sendTemplate('application_unfinished', app.owner_email, { market_name: m.name, link: notify.appUrl('/sell?application=' + app.id + '&t=' + token) });
   return true;
 }
 

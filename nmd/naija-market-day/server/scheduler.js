@@ -37,7 +37,7 @@ function preMarketReminders(today = todayYmd()) {
   const due = db.all("SELECT * FROM markets WHERE status = 'published' AND date = ? AND reminders_sent_at IS NULL", target);
   for (const m of due) {
     for (const g of db.all("SELECT name, email, qr_token FROM guests WHERE market_id = ? AND source IN ('online','walkin')", m.id)) {
-      notify.sendTemplate('guest_reminder', g.email, { name: g.name, market_name: m.name, city: m.city, market_date: m.date, venue: m.venue, qr_link: notify.appUrl('/app/ticket.html?t=' + g.qr_token) });
+      notify.sendTemplate('guest_reminder', g.email, { name: g.name, market_name: m.name, city: m.city, market_date: m.date, venue: m.venue, qr_link: notify.appUrl('/tickets/' + g.qr_token) });
     }
     for (const a of db.all(
       "SELECT a.*, b.contact_person, b.name AS business_name FROM applications a LEFT JOIN businesses b ON b.id = a.business_id WHERE a.market_id = ? AND a.status = 'approved'",
@@ -57,7 +57,7 @@ function processClosedMarkets(today = todayYmd()) {
   for (const m of due) {
     checkin.markNoShows(m.id);
     for (const g of db.all("SELECT DISTINCT name, email FROM guests WHERE market_id = ?", m.id)) {
-      notify.sendTemplate('guest_thank_you', g.email, { name: g.name, market_name: m.name, directory_link: notify.appUrl('/app/directory.html#/market/' + m.id) });
+      notify.sendTemplate('guest_thank_you', g.email, { name: g.name, market_name: m.name, directory_link: notify.appUrl('/directory/' + m.id) });
     }
     for (const a of db.all("SELECT a.owner_email, b.contact_person FROM applications a LEFT JOIN businesses b ON b.id = a.business_id WHERE a.market_id = ? AND a.status = 'approved'", m.id)) {
       notify.sendTemplate('vendor_after_market', a.owner_email, { name: a.contact_person || '', market_name: m.name });

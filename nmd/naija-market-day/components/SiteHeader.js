@@ -4,7 +4,19 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 
-// Public header, same markup and classes as the mockup (index.html).
+// Public header (WEB-01, WEB-04): the navigation from the Navigation Map, and two sign-in buttons.
+export const NAV = [
+  ['/', 'Home'],
+  ['/markets', 'Upcoming Markets'],
+  ['/past-markets', 'Past Markets'],
+  ['/directory', 'Directory'],
+  ['/market-square', 'Online Stores'],
+  ['/news', 'Blog'],
+  ['/events', 'Events'],
+  ['/resources', 'Vendor Resources'],
+  ['/contact', 'Contact'],
+];
+
 export default function SiteHeader() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -16,28 +28,25 @@ export default function SiteHeader() {
 
   useEffect(() => { setOpen(false); }, [path]);
 
-  const links = [
-    ['/markets', 'Markets'],
-    ['/market-square', 'Market Square'],
-    ['/news', 'News'],
-    ['/summit', 'Summit'],
-    ['/contact', 'Contact'],
-  ];
-  const isVendor = user && (user.roles || []).includes('vendor');
-  const account = !user
-    ? { href: '/login', label: 'Sign in' }
-    : isVendor ? { href: '/vendor', label: 'My dashboard' } : { href: '/buyer', label: 'My account' };
+  const roles = (user && user.roles) || [];
+  const dashboard = roles.includes('vendor') ? '/vendor' : roles.includes('admin') || roles.includes('staff') ? '/admin' : '/buyer';
 
   return (
     <header className={'site-header' + (open ? ' open' : '')}>
       <div className="wrap bar">
         <Link className="logo" href="/"><span className="logo-mark">N</span>Naija Market Day</Link>
         <nav className="nav" aria-label="Main">
-          {links.map(([href, label]) => (
+          {NAV.map(([href, label]) => (
             <Link key={href} className={'link' + (path === href ? ' on' : '')} href={href} aria-current={path === href ? 'page' : undefined}>{label}</Link>
           ))}
-          <Link className="link" href={account.href}>{account.label}</Link>
-          <Link className="cta" href={isVendor ? '/vendor' : '/sell'}>{isVendor ? 'Vendor dashboard' : 'Sell on NMD'}</Link>
+          {user ? (
+            <Link className="cta" href={dashboard}>My dashboard</Link>
+          ) : (
+            <>
+              <Link className="cta" href="/login?as=vendor">Vendor sign in</Link>
+              <Link className="cta ghost" href="/login?as=buyer">User sign in</Link>
+            </>
+          )}
         </nav>
         <button className="menu-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(!open)}><span /></button>
       </div>

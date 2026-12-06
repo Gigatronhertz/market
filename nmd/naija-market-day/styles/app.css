@@ -130,9 +130,11 @@ tr:last-child td{border-bottom:0}
 }
 
 /* ---------- public site (index.html, assets/site.css) ---------- */
-.site-header .bar{height:72px}
+.site-header .bar{min-height:72px;height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap;row-gap:8px}
 .site-header .logo{white-space:nowrap;flex:none}
-.site-header .nav{gap:20px}
+.site-header .nav{gap:6px 18px;flex-wrap:wrap;justify-content:flex-end;max-width:1040px}
+.site-header .nav .cta.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.site-header .nav .cta.ghost:hover{background:var(--ink);color:#fff}
 .site-header .nav .link{white-space:nowrap;font-size:14.5px}
 .site-header .nav .cta{white-space:nowrap}
 @media (max-width:1100px){

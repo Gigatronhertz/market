@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { api } from '../lib/api';
 import { useToast } from './Toast';
 
-export default function NewsletterForm() {
+export default function NewsletterForm({ onSubscribed }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   async function submit(e) {
@@ -14,6 +14,7 @@ export default function NewsletterForm() {
       await api('/newsletter', { method: 'POST', body: { email: f.email.value, consent: f.consent.checked } });
       f.reset();
       toast('You are subscribed. Thank you.');
+      if (onSubscribed) onSubscribed();
     } catch (err) { toast(err.message, true); }
     setBusy(false);
   }

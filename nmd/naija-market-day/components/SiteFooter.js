@@ -14,7 +14,7 @@ export default function SiteFooter() {
             <p style={{ lineHeight: 1.6, margin: '16px 0 18px', maxWidth: 320 }}>The travelling African market in North America. Free and open to the public.</p>
             <a href="https://www.instagram.com/naijamarketday" style={{ color: 'var(--mint)', fontWeight: 600 }}>@naijamarketday on Instagram</a>
           </div>
-          <div><h4>Explore</h4><Link href="/markets">Upcoming markets</Link><Link href="/past-markets">Past markets</Link><Link href="/directory">Directory</Link><Link href="/market-square">Online stores</Link></div>
+          <div><h4>Explore</h4><Link href="/markets">Upcoming markets</Link><Link href="/past-markets">Past markets</Link><Link href="/directory">Directory</Link><Link href="/market-square">Online stores</Link><Link href="/open-store">Open an online store</Link></div>
           <div><h4>Community</h4><Link href="/news">Blog</Link><Link href="/events">Events</Link><Link href="/resources">Vendor resources</Link><Link href="/contact">Contact</Link></div>
           <div>
             <h4>Newsletter</h4>

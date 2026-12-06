@@ -12,6 +12,18 @@ export default function Marketplace() {
   const [businesses, setBusinesses] = useState(null);
   const [plans, setPlans] = useState([]);
   const [plan, setPlan] = useState('monthly');
+  // Back from Stripe Checkout: confirm the payment for the business in the link, then tidy the address bar.
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const sid = p.get('session_id');
+    const bid = p.get('business');
+    if (!sid || !bid) return;
+    api(`/vendor/businesses/${bid}/subscribe/confirm`, { method: 'POST', body: { session_id: sid } })
+      .then(() => { toast('Subscribed'); load(); })
+      .catch((e) => toast(e.message, true))
+      .finally(() => window.history.replaceState(null, '', '/vendor/marketplace'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const load = () => api('/vendor/businesses').then(setBusinesses).catch((e) => toast(e.message, true));
   useEffect(() => {
     load();

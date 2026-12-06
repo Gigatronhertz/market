@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { api, ApiError } from '../lib/api';
 import { money, fmtDate } from '../lib/format';
 import { useToast } from './Toast';
+import FloorPlan from './FloorPlan';
+import PhotoConsent from './PhotoConsent';
 
 const STEPS = ['Business details', 'Regulatory documents', 'Booth and payments', 'Review and submit'];
 const TOKEN_KEY = 'nmd-apply-token';
@@ -102,12 +104,13 @@ export default function SellWizard({ markets, categories = [], presetMarket = ''
   }
 
   // Step 3: hold the booth, accept the terms, and pay.
-  function payBooth(boothId, accepted) {
+  function payBooth(boothId, accepted, photo) {
     return run(async () => {
       if (!boothId) throw new Error('Choose a booth.');
       if (!accepted) throw new Error('Accept the event terms to continue.');
+      if (photo !== 'yes' && photo !== 'no') throw new Error('Choose yes or no for booth photos.');
       let a = await call('/apply/' + app.id + '/booth', { method: 'POST', body: { booth_id: Number(boothId) } });
-      a = await call('/apply/' + a.id + '/terms', { method: 'POST', body: { accepted: true } });
+      a = await call('/apply/' + a.id + '/terms', { method: 'POST', body: { accepted: true, photo_consent: photo === 'yes' } });
       setApp(a);
       const r = await call('/apply/' + a.id + '/pay', { method: 'POST', body: {} });
       if (r.redirect) { window.location.href = r.redirect; return; }
@@ -136,7 +139,7 @@ export default function SellWizard({ markets, categories = [], presetMarket = ''
         {error && <div className="alert bad">{error}</div>}
         {step === 1 && <StepBusiness markets={markets} categories={categories} presetMarket={presetMarket} presetEmail={presetEmail} me={me} busy={busy} onSubmit={saveBusiness} />}
         {step === 2 && <StepDocuments busy={busy} food={foodCategory} onBack={() => setStep(1)} onSubmit={uploadCertificate} />}
-        {step === 3 && <StepBooth busy={busy} boothType={appCategory.booth_type} boothLabel={appCategory.label} booths={booths} terms={app?.market?.terms} onBack={() => setStep(2)} onSubmit={payBooth} />}
+        {step === 3 && <StepBooth busy={busy} boothType={appCategory.booth_type} boothLabel={appCategory.label} booths={booths} terms={app?.market?.terms} floorPlanUrl={app?.market?.floor_plan_url} onBack={() => setStep(2)} onSubmit={payBooth} />}
         {step === 4 && app && <StepReview app={app} />}
       </div>
     </section>
@@ -218,12 +221,13 @@ function StepDocuments({ busy, food, onBack, onSubmit }) {
   );
 }
 
-function StepBooth({ busy, booths, boothType, boothLabel, terms, onBack, onSubmit }) {
+function StepBooth({ busy, booths, boothType, boothLabel, terms, floorPlanUrl, onBack, onSubmit }) {
   const [sel, setSel] = useState('');
+  const [photo, setPhoto] = useState('');
   const free = booths.filter((b) => b.status === 'available' && (!boothType || b.type === boothType));
   const chosen = free.find((b) => String(b.id) === sel);
   return (
-    <form onSubmit={(e) => { e.preventDefault(); onSubmit(sel, e.currentTarget.accepted.checked); }}>
+    <form onSubmit={(e) => { e.preventDefault(); onSubmit(sel, e.currentTarget.accepted.checked, photo); }}>
       <h2 style={{ marginBottom: 16 }}>Booth and payment</h2>
       <div className="field"><label>Booth</label>
         <select value={sel} onChange={(e) => setSel(e.target.value)} required>
@@ -233,10 +237,12 @@ function StepBooth({ busy, booths, boothType, boothLabel, terms, onBack, onSubmi
       </div>
       {free.length === 0 && <p className="muted">No {boothLabel || ''} booths are free right now. Go back and choose another category.</p>}
       {chosen && <p>Booth fee: <strong>{money(chosen.price_cents)}</strong></p>}
+      <FloorPlan url={floorPlanUrl} />
       <div className="disclaimer" style={{ whiteSpace: 'pre-wrap', color: 'var(--ink)' }}>{terms || 'Terms will be posted before applications close.'}</div>
       <label className="inline" style={{ alignItems: 'flex-start', margin: '12px 0' }}>
         <input type="checkbox" name="accepted" required /> I accept the event terms. Booth fees are non-refundable after payment unless we decline your application.
       </label>
+      <PhotoConsent value={photo} onChange={setPhoto} />
       <div className="row" style={{ justifyContent: 'space-between', marginTop: 20 }}>
         <button className="btn ghost" type="button" onClick={onBack}>Back</button>
         <button className="btn primary" type="submit" disabled={busy}>Pay booth fee</button>

@@ -10,10 +10,11 @@ function List() {
   const [market, setMarket] = useState(params.get('market') || '');
   const [status, setStatus] = useState('');
   const [category, setCategory] = useState('');
+  const [photo, setPhoto] = useState('');
   const markets = useData('/admin/markets');
   const apps = useData('/admin/applications');
   const rows = useMemo(() => (apps.data || []).filter((a) =>
-    (!market || String(a.market_id) === market) && (!status || a.status === status) && (!category || a.category === category)), [apps.data, market, status, category]);
+    (!market || String(a.market_id) === market) && (!status || a.status === status) && (!category || a.category === category) && (!photo || (photo === 'yes' ? a.photo_consent === 1 : a.photo_consent === 0))), [apps.data, market, status, category, photo]);
   const categories = [...new Set((apps.data || []).map((a) => a.category).filter(Boolean))].sort();
 
   return (
@@ -28,6 +29,11 @@ function List() {
         <select value={category} onChange={(e) => setCategory(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
           <option value="">All categories</option>{categories.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
+        <select value={photo} onChange={(e) => setPhoto(e.target.value)} style={{ ...inputStyle, width: 'auto' }} aria-label="Booth photo permission">
+          <option value="">Any photo choice</option>
+          <option value="yes">Allows booth photos</option>
+          <option value="no">Says no to photos</option>
+        </select>
         <Link className="btn ghost" href="/admin/applications/unfinished">Unfinished applications</Link>
       </div>
       <Table
@@ -40,6 +46,7 @@ function List() {
           { key: 'booth', label: 'Booth', render: (a) => a.booth || '' },
           { key: 'payment_status', label: 'Payment', render: (a) => <Status value={a.payment_status} /> },
           { key: 'status', label: 'Application', render: (a) => <Status value={a.status} /> },
+          { key: 'photo', label: 'Photos', render: (a) => (a.photo_consent == null ? 'Not asked' : a.photo_consent ? 'Yes' : 'No') },
           { key: 'submitted_at', label: 'Submitted', render: (a) => (a.submitted_at ? fmtDate(a.submitted_at) : 'Not submitted') },
         ]}
         rows={rows}

@@ -199,7 +199,7 @@ router.post('/apply/:id/waitlist', auth.loadUser, wrap(async (req, res) => {
 router.post('/apply/:id/terms', auth.loadUser, wrap(async (req, res) => {
   const app = apps.loadApp(withTokenUser(req));
   if (!(req.body || {}).accepted) throw new HttpError(400, 'Tick to accept the event terms.');
-  res.json(apps.appView(apps.acceptTerms(app)));
+  res.json(apps.appView(apps.acceptTerms(app, (req.body || {}).photo_consent)));
 }));
 router.post('/apply/:id/documents', auth.loadUser, wrap(async (req, res) => {
   const app = apps.loadApp(withTokenUser(req));
@@ -221,6 +221,9 @@ router.post('/apply/:id/payment/confirm', auth.loadUser, wrap(async (req, res) =
   const done = apps.completeBoothPayment(app.id, r.paymentIntent, 'stripe', app.owner_email);
   res.json(apps.appView(done));
 }));
+// Public "Open an online store" (WEB-26, VEN-33): no vendor account needed to start.
+router.post('/store/start', wrap(async (req, res) => res.status(201).json(await commerce.startStoreSignup(req.body || {}))));
+router.post('/store/confirm', wrap(async (req, res) => res.json(await commerce.confirmSubscription((req.body || {}).business_id, (req.body || {}).session_id))));
 router.post('/apply/:id/resubmit', auth.loadUser, wrap(async (req, res) => {
   const app = apps.loadApp(withTokenUser(req));
   res.json(apps.appView(apps.resubmit(app)));
@@ -256,7 +259,8 @@ vendor.get('/receipts', wrap(async (req, res) => res.json(commerce.receipts(req.
 vendor.get('/notifications', wrap(async (req, res) => res.json(commerce.bell(req.user))));
 vendor.post('/notifications/read', wrap(async (req, res) => res.json(commerce.markBellRead(req.user))));
 
-vendor.post('/businesses/:id/subscribe', wrap(async (req, res) => res.json(await commerce.subscribe(req.user, req.params.id, (req.body || {}).plan_code))));
+vendor.post('/businesses/:id/subscribe', wrap(async (req, res) => res.json(await commerce.subscribe(req.user, req.params.id, (req.body || {}).plan_code, { successPath: '/vendor/marketplace?business=' + req.params.id }))));
+vendor.post('/businesses/:id/subscribe/confirm', wrap(async (req, res) => res.json(await commerce.confirmSubscription(req.params.id, (req.body || {}).session_id))));
 vendor.post('/businesses/:id/cancel', wrap(async (req, res) => res.json(await commerce.cancelSubscription(req.user, req.params.id))));
 
 vendor.get('/listings', wrap(async (req, res) => {

@@ -381,8 +381,16 @@ CREATE INDEX IF NOT EXISTS idx_chats_business ON chats(business_id);
 CREATE INDEX IF NOT EXISTS idx_listings_business ON listings(business_id);
 `;
 
-// One-time renames so data saved under the first version still matches the current vendor categories.
+// Adds a column to an existing table on upgrade. Safe to run on every start.
+function addColumnIfMissing(table, column, definition) {
+  const cols = all(`PRAGMA table_info(${table})`).map((c) => c.name);
+  if (!cols.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
 function migrate() {
+// One-time renames so data saved under the first version still matches the current vendor categories.
+  // Photo consent per application (ADM-23): 1 yes, 0 no, NULL not asked yet.
+  addColumnIfMissing('applications', 'photo_consent', 'INTEGER');
   db.exec("UPDATE booths SET type = 'food_truck' WHERE type = 'food'");
   db.exec("UPDATE applications SET category = 'standard' WHERE category = 'general'");
   db.exec("UPDATE applications SET category = 'corporate' WHERE category = 'sponsors'");

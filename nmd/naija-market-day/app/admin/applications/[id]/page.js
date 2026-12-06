@@ -51,6 +51,7 @@ export default function ApplicationDetail({ params }) {
             <dt className="muted">Amount</dt><dd style={{ margin: 0 }}>{money(a.amount_cents)}</dd>
             <dt className="muted">Submitted</dt><dd style={{ margin: 0 }}>{a.submitted_at ? fmtDateTime(a.submitted_at) : 'Not yet'}</dd>
             <dt className="muted">Terms accepted</dt><dd style={{ margin: 0 }}>{a.terms_accepted ? 'Yes' : 'No'}</dd>
+            <dt className="muted">Booth photos</dt><dd style={{ margin: 0 }}>{a.photo_consent == null ? 'Not asked yet' : a.photo_consent ? 'Allowed on website and social media' : 'Not allowed'}</dd>
             <dt className="muted">Hidden from directory</dt><dd style={{ margin: 0 }}>{a.hidden_from_directory ? 'Yes' : 'No'}</dd>
           </dl>
           <div style={{ marginTop: 14 }}>

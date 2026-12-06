@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
+import DesktopNote from './vendor/DesktopNote';
 
 // Vendor sidebar, with the labels from vendor-dashboard.html. Signed-out visitors go to the vendor sign-in.
 export default function VendorShell({ children }) {
@@ -80,7 +81,7 @@ export default function VendorShell({ children }) {
           }}>Sign out</button>
         </div>
       </nav>
-      <main className="main" id="main">{children}</main>
+      <main className="main" id="main"><DesktopNote />{children}</main>
     </div>
   );
 }

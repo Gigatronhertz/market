@@ -163,7 +163,7 @@ function plans() {
 }
 
 // Vendor subscribes one business. The first subscription per business starts the free period (WEB-VEN-33).
-async function subscribe(user, businessId, planCode) {
+async function subscribe(user, businessId, planCode, options = {}) {
   const biz = ownedBusiness(user, businessId);
   if (subscriptionActive(biz.id)) throw new HttpError(409, 'This business already has an active Marketplace subscription.');
   const plan = db.get('SELECT * FROM plans WHERE code = ?', String(planCode || ''));
@@ -180,12 +180,53 @@ async function subscribe(user, businessId, planCode) {
   }
   const result = await payments.startCharge({
     kind: 'subscription', ref: biz.id, description: `Marketplace ${plan.name}: ${biz.name}`,
-    amount_cents: plan.price_cents, successPath: '/vendor/marketplace', cancelPath: '/vendor/marketplace',
+    amount_cents: plan.price_cents, successPath: options.successPath || '/vendor/marketplace', cancelPath: options.cancelPath || '/vendor/marketplace', plan_code: plan.code,
   });
   if (result.status === 'failed') throw new HttpError(402, 'The payment did not go through. Try again.');
   if (result.status === 'pending') return { redirect: result.checkout_url, status: 'pending' };
   activateSubscription(biz, plan, result.provider, result.ref, user);
   return { status: 'active', renews_at: addDays(at, plan.period_days) };
+}
+
+// Return visit after Stripe Checkout for a subscription. Activates the plan once; safe to call twice.
+async function confirmSubscription(businessId, sessionId) {
+  const biz = db.get('SELECT * FROM businesses WHERE id = ?', int(businessId));
+  if (!biz) throw new HttpError(404, 'That store was not found.');
+  if (subscriptionActive(biz.id)) return { status: 'active' };
+  if (!sessionId) throw new HttpError(400, 'Missing payment session.');
+  const r = await payments.confirmSession(String(sessionId));
+  if (!r.paid) throw new HttpError(402, 'The payment has not completed yet.');
+  if (String(r.metadata.ref) !== String(biz.id) || r.metadata.kind !== 'subscription') throw new HttpError(403, 'This payment belongs to another store.');
+  const plan = db.get('SELECT * FROM plans WHERE code = ?', String(r.metadata.plan_code || ''));
+  if (!plan) throw new HttpError(400, 'The plan for this payment was not found.');
+  const owner = biz.owner_user_id ? db.get('SELECT * FROM users WHERE id = ?', biz.owner_user_id) : null;
+  activateSubscription(biz, plan, 'stripe', r.paymentIntent, owner);
+  return { status: 'active' };
+}
+
+// Public "Open an online store" (WEB-26, VEN-33). A business with no vendor account gives its email, business details
+// and a plan. The vendor account and the business are created, the plan is paid (or the free period starts), and a
+// set-password link is emailed so the vendor can sign in to the portal with online store access.
+async function startStoreSignup(body) {
+  const email = String(body.email || '').trim().toLowerCase();
+  if (!email.includes('@')) throw new HttpError(400, 'Enter a valid email address.');
+  const name = reqStr(body.name, 'Your name', 120);
+  const bizName = reqStr(body.business, 'Business name', 120);
+  const phone = str(body.phone, 40);
+  const city = str(body.city, 80);
+  const plan = db.get('SELECT * FROM plans WHERE code = ?', String(body.plan_code || ''));
+  if (!plan) throw new HttpError(400, 'Choose a plan.');
+  if (db.get('SELECT id FROM users WHERE email = ? COLLATE NOCASE', email)) {
+    throw new HttpError(409, 'An account already exists for this email. Sign in as a vendor to open a store.');
+  }
+  const at = nowIso();
+  const info = db.run("INSERT INTO users (email, name, phone, roles, status, created_at) VALUES (?, ?, ?, 'vendor', 'invited', ?)", email, name, phone, at);
+  const user = db.get('SELECT * FROM users WHERE id = ?', info.lastInsertRowid);
+  const biz = saveBusiness(user, null, { name: bizName, contact_person: name, phone, email, city, category: '', description: '' });
+  const token = auth.issueSetupToken(user.id, 72);
+  notify.sendTemplate('subscription_update', email, { name, message: 'Set your password to sign in to your vendor portal and manage your online store: ' + notify.appUrl('/set-password?t=' + token) });
+  const result = await subscribe(user, biz.id, plan.code, { successPath: '/open-store/done?business=' + biz.id, cancelPath: '/open-store?cancelled=1' });
+  return { business_id: biz.id, ...result };
 }
 
 function activateSubscription(biz, plan, provider, ref, user) {
@@ -597,7 +638,7 @@ function updateBuyerAccount(user, body) {
 
 module.exports = {
   directoryCities, directoryMarkets, directoryVendors, vendorProfile, setDirectoryHidden,
-  subscriptionActive, subscriptionSummary, listingsPublic, listingDetail, plans, subscribe, cancelSubscription, runSubscriptionRenewals, activateSubscription,
+  subscriptionActive, subscriptionSummary, listingsPublic, listingDetail, plans, subscribe, confirmSubscription, startStoreSignup, cancelSubscription, runSubscriptionRenewals, activateSubscription,
   ownedBusiness, myBusinesses, saveBusiness, deleteBusiness, businessView,
   vendorApplications, vendorDashboard, bell, markBellRead, receipts,
   cartView, cartAdd, cartUpdate, proceedWithVendor, buyerChats, vendorChats, chatDetail, postMessage,

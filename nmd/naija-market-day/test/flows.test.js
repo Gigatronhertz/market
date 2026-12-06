@@ -125,8 +125,15 @@ test('full platform flow', async () => {
 
   r = await applyCall('POST', '/apply/' + appId + '/pay', {});
   assert.equal(r.status, 400, 'terms required before paying');
+  // Booth photo permission must be an explicit yes or no (ADM-23).
   r = await applyCall('POST', '/apply/' + appId + '/terms', { accepted: true });
+  assert.equal(r.status, 400, 'photo choice required');
+  r = await applyCall('POST', '/apply/' + appId + '/terms', { accepted: true, photo_consent: true });
   expectOk(r, 'accept terms');
+  assert.equal(r.body.photo_consent, true, 'photo consent saved');
+  r = await call('GET', '/admin/applications?photo=yes', { as: 'admin' });
+  expectOk(r, 'filter by photo');
+  assert.ok(r.body.some((a) => a.id === appId), 'photo filter finds the application');
 
   // Food vendor needs a valid certificate on file (VEN-12).
   r = await applyCall('POST', '/apply/' + appId + '/pay', {});
@@ -239,7 +246,7 @@ test('full platform flow', async () => {
   r = await apply2('GET', '/apply/' + app2 + '/booths');
   const b2 = r.body.find((b) => b.number === '2');
   await apply2('POST', '/apply/' + app2 + '/booth', { booth_id: b2.id });
-  await apply2('POST', '/apply/' + app2 + '/terms', { accepted: true });
+  await apply2('POST', '/apply/' + app2 + '/terms', { accepted: true, photo_consent: false });
   r = await apply2('POST', '/apply/' + app2 + '/pay', {});
   expectOk(r, 'second pay');
   r = await call('POST', '/admin/applications/' + app2 + '/decline', { as: 'admin' });
@@ -333,4 +340,22 @@ test('full platform flow', async () => {
   assert.equal(bad.status, 415);
   r = await call('GET', '/admin/users');
   assert.equal(r.status, 401);
+});
+
+test('open an online store without a market application (WEB-26, VEN-33)', async () => {
+  const settings = await call('GET', '/settings/public');
+  expectOk(settings, 'public settings');
+  const plan = settings.body.plans[0];
+  const email = 'store.owner@example.com';
+  let r = await call('POST', '/store/start', { body: { email, name: 'Ada Store', business: 'Ada Beads', phone: '0800', city: 'Toronto', plan_code: plan.code } });
+  expectOk(r, 'start store');
+  const bizId = r.body.business_id;
+  assert.ok(bizId, 'store has a business');
+  r = await call('POST', '/store/start', { body: { email, name: 'Ada', business: 'Ada Two', plan_code: plan.code } });
+  assert.equal(r.status, 409, 'an existing account is sent to sign in');
+  const user = db.get('SELECT * FROM users WHERE email = ?', email);
+  assert.ok(user.roles.includes('vendor'), 'new account is a vendor');
+  const sub = db.get('SELECT * FROM subscriptions WHERE business_id = ?', bizId);
+  assert.ok(sub && ['trial', 'active'].includes(sub.status), 'store subscription starts');
+  assert.ok(outboxFor(email, 'Set your password').length > 0, 'set-password link is emailed');
 });

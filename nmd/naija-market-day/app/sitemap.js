@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 // Sitemap of every public page (WEB-35).
 export default async function sitemap() {
   const base = APP_URL;
-  const fixed = ['', '/markets', '/past-markets', '/directory', '/market-square', '/news', '/events', '/resources', '/contact', '/terms'];
+  const fixed = ['', '/markets', '/past-markets', '/directory', '/market-square', '/open-store', '/news', '/events', '/resources', '/contact', '/terms'];
   const markets = (await serverGet('/markets')) || [];
   const posts = (await serverGet('/blog')) || [];
   return [

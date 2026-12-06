@@ -49,7 +49,7 @@ async function startCharge(purpose) {
     ],
     success_url: APP_URL + purpose.successPath + (purpose.successPath.includes('?') ? '&' : '?') + 'session_id={CHECKOUT_SESSION_ID}',
     cancel_url: APP_URL + purpose.cancelPath,
-    metadata: { kind: purpose.kind, ref: String(purpose.ref) },
+    metadata: { kind: purpose.kind, ref: String(purpose.ref), ...(purpose.plan_code ? { plan_code: String(purpose.plan_code) } : {}) },
   });
   return { status: 'pending', provider: 'stripe', ref: session.id, checkout_url: session.url };
 }

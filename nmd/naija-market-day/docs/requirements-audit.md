@@ -1,6 +1,6 @@
 # Requirements audit
 
-Checked against the workbook export (210 requirements). Each row shows what the code does today.
+Checked against the workbook export (210 requirements). Each row shows what the code does today. Re-audited after the five missing items were built.
 
 ## Status legend
 
@@ -15,20 +15,38 @@ Checked against the workbook export (210 requirements). Each row shows what the 
 
 | Status | Count |
 |---|---|
-| Built | 180 |
-| Partial | 20 |
-| Missing | 5 |
+| Built | 186 |
+| Partial | 19 |
+| Missing | 0 |
 | Client input | 3 |
 | On hold | 1 |
 | Not a build item | 1 |
 
 ## Items to build next
 
-- **ADM-23**: No photo permission field on applications or filter
-- **WEB-26**: Public "Open an online store" button and sign-up flow absent; subscribing exists only in the vendor portal
-- **VEN-07**: No "best viewed on desktop" note on phones
-- **VEN-17**: Admin uploads floor plan, but vendors have no floor plan view during booth selection
-- **VEN-33**: Business with no account cannot subscribe from the public website
+None. Every requirement is built, partly built, or waiting on client input.
+
+## Partial items
+
+- **ADM-02**: Attendance charts exist; walk-in vs pre-registered split not charted
+- **ADM-04**: Subscription and listing charts exist; "most viewed" needs view tracking
+- **ADM-05**: Filters and CSV download exist; side-by-side market comparison missing
+- **ADM-37**: Payments list exists; receipt link column not shown
+- **ADM-40**: Hide entry works; editing a directory entry is not built
+- **ADM-68**: Disclaimer and sender settings present; Stripe connection is set by environment variable, not on screen
+- **BUY-11**: Chats list exists; no separate "My requests" list with item and status columns
+- **CHK-09**: Built for phones; needs device test
+- **GEN-01**: Stripe adapter built; needs Stripe keys and live test
+- **GEN-02**: Resend sending built; needs API key and client domain
+- **GEN-04**: Docker, compose, Caddy and Render configs present; not deployed or run here
+- **GEN-05**: Backup script with 14-day retention; daily schedule must be set on the host
+- **GEN-08**: Green, white and black palette; lemon accent and African-art details not added
+- **GEN-09**: Demo placeholder copy on pages; full copy pass pending
+- **GEN-10**: Responsive layouts; device testing pending
+- **WEB-03**: Responsive styling; needs width test at 375, 768, 1280
+- **WEB-07**: Video rotation built; three videos to be supplied by client
+- **WEB-29**: Banner placement for blog pages not confirmed as a separate position
+- **WEB-36**: Not measured; needs a speed test on a phone connection
 
 ## By area
 
@@ -58,7 +76,7 @@ Checked against the workbook export (210 requirements). Each row shows what the 
 | ADM-20 |  | Built | Request more information and resubmit |
 | ADM-21 |  | Built | Decline refunds via Stripe; simulated without a Stripe key |
 | ADM-22 |  | Built | Food flag from category; kitchen address and certificate checks |
-| ADM-23 |  | Missing | No photo permission field on applications or filter |
+| ADM-23 |  | Built | Photo permission asked with terms; stored per application; admin filter, list column and detail line |
 | ADM-24 |  | Built | Private internal notes |
 | ADM-25 |  | Built | Booth overview with statuses |
 | ADM-26 |  | Built | Move vendor to another booth |
@@ -212,7 +230,7 @@ Checked against the workbook export (210 requirements). Each row shows what the 
 | WEB-23 |  | Built | Browse listings from active subscriptions |
 | WEB-24 |  | Built | Listing detail with sale price |
 | WEB-25 |  | Built | Cart requires sign-in |
-| WEB-26 |  | Missing | Public "Open an online store" button and sign-up flow absent; subscribing exists only in the vendor portal |
+| WEB-26 |  | Built | Open an online store page (plan, card payment, no market application); button on Online Stores and footer link |
 | WEB-27 |  | Built | Liability disclaimer on stores |
 | WEB-28 |  | Built | Blog list and posts (Blog page) |
 | WEB-29 |  | Partial | Banner placement for blog pages not confirmed as a separate position |
@@ -235,7 +253,7 @@ Checked against the workbook export (210 requirements). Each row shows what the 
 | VEN-04 |  | Built | Code rules: account email only, expiry, one use, attempt limit, cooldown |
 | VEN-05 |  | Built | One step per screen with progress |
 | VEN-06 |  | Built | Vendor sign in |
-| VEN-07 |  | Missing | No "best viewed on desktop" note on phones |
+| VEN-07 |  | Built | Dismissible phone note in the vendor portal |
 | VEN-08 |  | Built | Switch between businesses |
 | VEN-09 |  | Built | Vendor dashboard cards |
 | VEN-10 |  | Built | Markets in application window |
@@ -245,7 +263,7 @@ Checked against the workbook export (210 requirements). Each row shows what the 
 | VEN-14 |  | Built | Apply to several markets |
 | VEN-15 |  | Built | Returning vendor applies again |
 | VEN-16 |  | Built | Unfinished reminders stop on submit |
-| VEN-17 |  | Missing | Admin uploads floor plan, but vendors have no floor plan view during booth selection |
+| VEN-17 |  | Built | Floor plan viewable full size in the booth step of the wizard and the vendor booth screen |
 | VEN-18 |  | Built | Booths colour-coded, taken greyed out, price shown |
 | VEN-19 |  | Built | Waitlist when booth gone |
 | VEN-20 |  | Built | Booth hold with expiry |
@@ -260,8 +278,8 @@ Checked against the workbook export (210 requirements). Each row shows what the 
 | VEN-29 |  | Built | Reminder templates |
 | VEN-30 |  | Built | Arrival and departure recorded |
 | VEN-31 |  | Built | Waitlist status and offer |
-| VEN-32 |  | Partial | Subscribe in vendor portal; subscribing from the public site is missing |
-| VEN-33 |  | Missing | Business with no account cannot subscribe from the public website |
+| VEN-32 |  | Built | Subscribe in the portal, with payment confirmed on return; also from the public site (WEB-26) |
+| VEN-33 |  | Built | Public signup creates the vendor account and business, starts the plan or takes payment, emails a set-password link |
 | VEN-34 |  | Built | Monthly or annual plan with free period |
 | VEN-35 |  | Built | Manage and cancel subscription |
 | VEN-36 |  | Built | Listings with sale price |

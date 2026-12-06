@@ -82,6 +82,7 @@ function appView(app, { includeQr = false } = {}) {
     category_label: CATEGORIES[normalizeCategory(app.category)] ? CATEGORIES[normalizeCategory(app.category)].label : '',
     answers: JSON.parse(app.answers || '{}'),
     terms_accepted: !!app.terms_accepted_at,
+    photo_consent: app.photo_consent == null ? null : !!app.photo_consent,
     more_info_note: app.more_info_note,
     submitted_at: app.submitted_at,
     attendance: app.attendance,
@@ -312,8 +313,10 @@ function joinWaitlist(app, tier) {
 
 // ---------- terms and payment (VEN-21 to VEN-23) ----------
 
-function acceptTerms(app) {
-  db.run('UPDATE applications SET terms_accepted_at = ?, updated_at = ? WHERE id = ?', nowIso(), nowIso(), app.id);
+function acceptTerms(app, photoConsent) {
+  // Booth photo permission (ADM-23) is recorded with the terms, so it is always an explicit yes or no.
+  if (photoConsent !== true && photoConsent !== false) throw new HttpError(400, 'Choose yes or no for booth photos.');
+  db.run('UPDATE applications SET terms_accepted_at = ?, photo_consent = ?, updated_at = ? WHERE id = ?', nowIso(), photoConsent ? 1 : 0, nowIso(), app.id);
   return db.get('SELECT * FROM applications WHERE id = ?', app.id);
 }
 
@@ -427,6 +430,8 @@ function listApplications(filters = {}) {
   if (filters.category) { where.push('a.category = ?'); params.push(filters.category); }
   if (filters.payment) { where.push('a.payment_status = ?'); params.push(filters.payment); }
   if (filters.paid_only) where.push("a.payment_status = 'paid'");
+  if (filters.photo === 'yes') where.push('a.photo_consent = 1');
+  if (filters.photo === 'no') where.push('a.photo_consent = 0');
   const rows = db.all(
     `SELECT a.*, b.name AS business_name, bo.number AS booth_number, bo.tier AS booth_tier, m.name AS market_name
      FROM applications a

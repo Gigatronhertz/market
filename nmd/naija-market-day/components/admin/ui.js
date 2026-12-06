@@ -98,7 +98,7 @@ export function Field({ label, children, hint }) {
   );
 }
 
-export const inputStyle = { padding: '10px 12px', border: '1.5px solid var(--line)', borderRadius: 10, fontSize: 14, fontFamily: 'inherit', width: '100%', background: '#fff' };
+export const inputStyle = { padding: '10px 12px', border: '1.5px solid var(--line)', borderRadius: 10, fontSize: 14, fontFamily: 'inherit', width: '100%', background: 'var(--input-bg, #fff)', color: 'var(--ink)' };
 
 export function Stat({ label, value }) {
   return (

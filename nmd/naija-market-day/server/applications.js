@@ -267,6 +267,14 @@ function holdBooth(app, boothId) {
     const message = status === 'held' ? 'That booth is being paid for by another vendor right now. Choose another.' : 'That booth is taken or reserved. Choose another or join the waitlist.';
     throw new HttpError(409, message);
   }
+  // Vendor capacity (ADM-08): once the market has as many vendor applications as its capacity, booth selection stops.
+  // An application already counted (submitted or approved) is not checked again.
+  const COUNTED = ['under_review', 'more_info', 'approved', 'offered'];
+  const mkt = db.get('SELECT vendor_capacity FROM markets WHERE id = ?', app.market_id);
+  if (mkt && mkt.vendor_capacity && !COUNTED.includes(app.status)) {
+    const taken = db.get('SELECT COUNT(*) AS n FROM applications WHERE market_id = ? AND id != ? AND status IN (' + COUNTED.map(() => '?').join(',') + ')', app.market_id, app.id, ...COUNTED).n;
+    if (taken >= mkt.vendor_capacity) throw new HttpError(409, 'This market has no vendor spots left.');
+  }
   const cat = normalizeCategory(app.category);
   if (cat && b.type !== CATEGORIES[cat].booth_type) {
     throw new HttpError(400, `That booth is for ${boothTypeLabel(b.type)} vendors. Choose a ${CATEGORIES[cat].label} booth.`);

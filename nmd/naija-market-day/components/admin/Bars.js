@@ -10,7 +10,7 @@ export default function Bars({ items, label, value, format = (v) => v }) {
         return (
           <div key={idx} style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 200px) 1fr 70px', gap: 12, alignItems: 'center', fontSize: 14 }}>
             <span>{i[label]}</span>
-            <div style={{ background: '#EEF3F0', borderRadius: 999, height: 12, overflow: 'hidden' }}>
+            <div style={{ background: 'var(--track, #EEF3F0)', borderRadius: 999, height: 12, overflow: 'hidden' }}>
               <div style={{ width: (v / max) * 100 + '%', background: 'var(--green, #0F6B4A)', height: '100%', borderRadius: 999 }} />
             </div>
             <span style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{format(v)}</span>

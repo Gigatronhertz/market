@@ -309,3 +309,30 @@ form.inline label{margin-bottom:6px}
 .newsletter-form{flex:1 1 440px;max-width:560px;display:grid;gap:14px}
 .newsletter-form .field-row{margin:0}
 .newsletter-form .consent{font-size:14px;color:#4a4a4a;display:flex;align-items:center;gap:8px;cursor:pointer}
+
+/* ---------- dark green portal theme (ADM-69): admin, vendor and buyer dashboards ---------- */
+.shell.dk{--input-bg:#0F2D21;--track:#23493A;--page:#0E2A1F;--soft:#16392B;--line:#25523F;--ink:#E8F3EC;--muted:#A3C2B2;--green:#3CC08A;--hi:#7BE0B4;background:var(--page);color:var(--ink)}
+.shell.dk .side{background:#0B241A;border-right-color:var(--line)}
+.shell.dk .side .brand,.shell.dk .side a{color:var(--ink)}
+.shell.dk .side a:hover{background:#15352A}
+.shell.dk .side a.on{background:#1B4A38;color:var(--hi)}
+.shell.dk .side .sect{color:#7FA895}
+.shell.dk .side .who{color:var(--muted)}
+.shell.dk .card{background:#133428;border-color:var(--line);color:var(--ink)}
+.shell.dk .card:hover{border-color:#2F6B53}
+.shell.dk input,.shell.dk select,.shell.dk textarea{background:#0F2D21;color:var(--ink);border-color:#2A5E48}
+.shell.dk input::placeholder,.shell.dk textarea::placeholder{color:#7FA895}
+.shell.dk input:focus,.shell.dk select:focus,.shell.dk textarea:focus{border-color:var(--hi);box-shadow:0 0 0 4px rgba(60,192,138,.2)}
+.shell.dk .btn-ink{background:var(--green);color:#06190F;border-color:var(--green)}
+.shell.dk .btn-ink:hover{background:var(--hi);border-color:var(--hi)}
+.shell.dk .btn.primary,.shell.dk .btn-ink.primary{background:var(--green);color:#06190F;border-color:var(--green)}
+.shell.dk .side .count{background:var(--hi);color:#06190F}
+.shell.dk .muted{color:var(--muted)}
+.shell.dk .bars .fill,.shell.dk .progress b,.shell.dk .dot{background:var(--green)}
+.shell.dk a{color:var(--hi)}
+.shell.dk .table-wrap{background:#133428;border-color:var(--line)}
+.shell.dk th{background:#0F2D21;color:var(--muted)}
+.shell.dk td,.shell.dk tr{border-color:#21493A}
+.shell.dk .table-wrap tr{border-bottom-color:#21493A}
+.shell.dk .btn:not(.btn-ink):not(.primary){background:#1B4A38;color:var(--ink);border-color:#2F6B53}
+.shell.dk .btn:not(.btn-ink):not(.primary):hover{background:#245C47}

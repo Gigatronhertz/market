@@ -344,3 +344,11 @@ form.inline label{margin-bottom:6px}
 /* Online Stores: filters beside the listings, stacked on phones (WEB-03). */
 .market-square-grid{grid-template-columns:260px minmax(0,1fr);align-items:start}
 @media (max-width:800px){.market-square-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Store-style dashboards (admin and vendor overview) */
+.dash-row { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+@media (max-width: 860px) { .dash-row { grid-template-columns: 1fr; } }
+.dash-tile { transition: transform .2s, box-shadow .2s; }
+.dash-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,.12); }
+.dash-greet { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.dash-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--soft, #EEF3F0); color: var(--ink); }

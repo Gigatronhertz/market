@@ -445,7 +445,7 @@ function listApplications(filters = {}) {
   return rows.map((r) => ({
     id: r.id, market_id: r.market_id, market_name: r.market_name, business: r.business_name || '', owner_email: r.owner_email,
     category: r.category, booth: r.booth_number || '', tier: r.booth_tier || '', status: r.status, payment_status: r.payment_status,
-    submitted_at: r.submitted_at, date_started: r.date_started, step: r.step, attendance: r.attendance,
+    submitted_at: r.submitted_at, date_started: r.date_started, amount_cents: r.amount_cents, step: r.step, attendance: r.attendance,
     hidden_from_directory: !!r.hidden_from_directory,
   }));
 }

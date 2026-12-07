@@ -7,8 +7,8 @@ import { money, fmtDateTime } from '@/components/admin/ui';
 // Orders list, laid out exactly like the orders screen: title bar with pager and Export, blue notice bar,
 // tabs, filter row, and a table with Order / Date / Customer / Payment / Fulfillment / Total columns.
 // Data is the applications list. Customer hover card shows the business details.
-const BLUE = '#2C7BD9';
-const LINE = '#E1E5EA';
+const BLUE = '#2A8BD6';
+const LINE = '#E3E6EA';
 const TABS = [
   { key: 'all', label: 'All Applications', test: () => true },
   { key: 'open', label: 'Open', test: (r) => ['submitted', 'under_review', 'more_info', 'waitlisted'].includes(r.status) },
@@ -20,14 +20,14 @@ const words = (s) => String(s || '').replace(/_/g, ' ').replace(/^\w/, (c) => c.
 
 const pill = (bg, color) => ({ display: 'inline-block', padding: '3px 9px', borderRadius: 4, fontSize: 13, background: bg, color, whiteSpace: 'nowrap' });
 function paymentStyle(p) {
-  if (p === 'paid') return pill('#EEF0F2', '#5C6B77');
-  if (p === 'refunded' || p === 'partially_refunded') return pill('#EEF0F2', '#5C6B77');
-  return pill('#EEF0F2', '#5C6B77');
+  if (p === 'paid') return pill('#E4E7EB', '#4A5058');
+  if (p === 'refunded' || p === 'partially_refunded') return pill('#E4E7EB', '#4A5058');
+  return pill('#E4E7EB', '#4A5058');
 }
 function fulfilStyle(s) {
-  if (s === 'approved') return pill('#EEF0F2', '#5C6B77');
-  if (s === 'declined') return pill('#EEF0F2', '#5C6B77');
-  return pill('#FFD84D', '#3D3300');
+  if (s === 'approved') return pill('#E4E7EB', '#4A5058');
+  if (s === 'declined') return pill('#E4E7EB', '#4A5058');
+  return pill('#FFD84A', '#4D3B00');
 }
 const fulfilLabel = (s) => (s === 'approved' ? 'Fulfilled' : s === 'declined' ? 'Declined' : 'Unfulfilled');
 const paymentLabel = (p) => (p === 'paid' ? 'Paid' : p === 'refunded' ? 'Refunded' : 'Unpaid');
@@ -54,13 +54,13 @@ export default function OrdersTable({ query }) {
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
   const shown = filtered.slice(page * PAGE, page * PAGE + PAGE);
   const th = { fontWeight: 600, color: '#5C6B77', padding: '10px 12px', borderBottom: `1px solid ${LINE}`, textAlign: 'left', fontSize: 13 };
-  const td = { padding: '12px', borderBottom: `1px solid ${LINE}`, fontSize: 14, color: '#202223', verticalAlign: 'middle' };
+  const td = { padding: '12px', borderBottom: `1px solid ${LINE}`, fontSize: 14, color: '#1F2326', verticalAlign: 'middle' };
 
   return (
-    <div style={{ background: '#F6F6F7', borderRadius: 8, fontFamily: 'inherit', color: '#202223' }}>
+    <div style={{ background: '#F4F6F8', borderRadius: 8, fontFamily: 'inherit', color: '#1F2326' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', background: '#fff', borderRadius: '8px 8px 0 0', border: `1px solid ${LINE}`, borderBottom: 0 }}>
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span aria-hidden="true" style={{ width: 18, height: 18, border: '2px solid #202223', borderRadius: 3, display: 'inline-block' }} />
+          <span aria-hidden="true" style={{ width: 18, height: 18, border: '2px solid #1F2326', borderRadius: 3, display: 'inline-block' }} />
           Applications
         </h2>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -72,7 +72,7 @@ export default function OrdersTable({ query }) {
       </div>
 
       {notice && waiting > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 20px', background: '#F2F7FC', border: `1px solid ${LINE}`, borderTop: 0, fontSize: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 20px', background: '#EEF6FC', border: `1px solid ${LINE}`, borderTop: 0, fontSize: 14 }}>
           <span aria-hidden="true" style={{ color: BLUE }}>⚑</span>
           <span><Link href="/admin/applications?status=under_review" style={{ color: BLUE }}>{waiting} application{waiting === 1 ? '' : 's'}</Link> waiting for review.</span>
           <button type="button" aria-label="Dismiss" onClick={() => setNotice(false)} style={{ marginLeft: 'auto', background: 'none', border: 0, color: '#8C9196', fontSize: 16, cursor: 'pointer' }}>×</button>
@@ -83,7 +83,7 @@ export default function OrdersTable({ query }) {
         <div role="tablist" style={{ display: 'flex', gap: 2, padding: '0 12px', borderBottom: `1px solid ${LINE}`, overflowX: 'auto' }}>
           {TABS.map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => { setTab(t.key); setPage(0); }}
-              style={{ font: 'inherit', fontSize: 14, background: tab === t.key ? '#F6F6F7' : 'none', border: 0, borderBottom: tab === t.key ? '2px solid #202223' : '2px solid transparent', padding: '12px 14px', cursor: 'pointer', color: tab === t.key ? '#202223' : '#5C6B77', fontWeight: tab === t.key ? 600 : 400, whiteSpace: 'nowrap' }}>
+              style={{ font: 'inherit', fontSize: 14, background: tab === t.key ? '#F4F6F8' : 'none', border: 0, borderBottom: tab === t.key ? '2px solid #1F2326' : '2px solid transparent', padding: '12px 14px', cursor: 'pointer', color: tab === t.key ? '#1F2326' : '#5C6B77', fontWeight: tab === t.key ? 600 : 400, whiteSpace: 'nowrap' }}>
               {t.label}
             </button>
           ))}
@@ -95,7 +95,7 @@ export default function OrdersTable({ query }) {
             <span aria-hidden="true" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: BLUE, fontSize: 14 }}>⌕</span>
             <input type="search" aria-label="Search applications" placeholder="Start typing to search for applications..." value={q}
               onChange={(e) => { setQ(e.target.value); setPage(0); }}
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px 8px 30px', border: `1px solid ${LINE}`, borderRadius: 4, font: 'inherit', fontSize: 14, background: '#fff', color: '#202223' }} />
+              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px 8px 30px', border: `1px solid ${LINE}`, borderRadius: 4, font: 'inherit', fontSize: 14, background: '#fff', color: '#1F2326' }} />
           </div>
         </div>
 
@@ -118,7 +118,7 @@ export default function OrdersTable({ query }) {
               {shown.map((r) => {
                 const faded = r.status === 'draft';
                 const red = r.status === 'declined';
-                const textColour = red ? '#D82C0D' : faded ? '#8C9196' : '#202223';
+                const textColour = red ? '#D72C0D' : faded ? '#8C9196' : '#1F2326';
                 return (
                   <tr key={r.id} style={{ color: textColour }}>
                     <td style={td}><input type="checkbox" aria-label={`Select application ${r.id}`} /></td>
@@ -127,7 +127,7 @@ export default function OrdersTable({ query }) {
                     <td style={{ ...td, position: 'relative' }} onMouseEnter={() => setHover(r.id)} onMouseLeave={() => setHover(null)}>
                       <span style={{ color: faded ? '#8C9196' : BLUE, textDecoration: 'underline', cursor: 'default' }}>{r.business || 'No business name'}</span>
                       {hover === r.id && (
-                        <div role="tooltip" style={{ position: 'absolute', zIndex: 5, top: '100%', left: 12, marginTop: 4, width: 280, background: '#fff', border: `1px solid ${LINE}`, borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,.14)', textAlign: 'left', color: '#202223' }}>
+                        <div role="tooltip" style={{ position: 'absolute', zIndex: 5, top: '100%', left: 12, marginTop: 4, width: 280, background: '#fff', border: `1px solid ${LINE}`, borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,.14)', textAlign: 'left', color: '#1F2326' }}>
                           <div style={{ padding: '10px 14px', borderBottom: `1px solid ${LINE}`, fontWeight: 600, color: BLUE }}>{r.business || 'No business name'}</div>
                           <div style={{ padding: '12px 14px', display: 'grid', gap: 6, fontSize: 13, lineHeight: 1.5 }}>
                             <span>{r.market_name}</span>
@@ -152,4 +152,4 @@ export default function OrdersTable({ query }) {
   );
 }
 
-const btn = { font: 'inherit', fontSize: 14, padding: '7px 12px', borderRadius: 4, border: `1px solid ${LINE}`, background: '#fff', color: '#202223', cursor: 'pointer', textDecoration: 'none', display: 'inline-block' };
+const btn = { font: 'inherit', fontSize: 14, padding: '7px 12px', borderRadius: 4, border: `1px solid ${LINE}`, background: '#fff', color: '#1F2326', cursor: 'pointer', textDecoration: 'none', display: 'inline-block' };

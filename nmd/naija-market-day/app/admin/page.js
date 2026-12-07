@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
-import { PageHead, Section, Table, MarketSelect, money, fmtDate, fmtDateTime, useData, inputStyle } from '@/components/admin/ui';
+import { Table, MarketSelect, money, fmtDate, fmtDateTime, useData } from '@/components/admin/ui';
 import { Sparkline, AreaChart, Donut, HBars } from '@/components/admin/Charts';
 
 // Admin home, laid out like the Shopify admin home: header with a date-range control, a setup checklist,
@@ -112,121 +112,155 @@ export default function AdminHome() {
   ] : [];
   const setupDone = setup.filter((s) => s.done).length;
 
+  const rowIcon = (bg, letter) => <span className="zk-ico" style={{ background: bg }}>{letter}</span>;
+  const statusPill = (ok, okText, badText) => <span className={'zk-pill ' + (ok ? '' : 'warn')}>{ok ? okText : badText}</span>;
   return (
-    <>
-      <PageHead
-        title="Home"
-        text="How your markets, vendors and guests are doing."
-        actions={<>
-          <select aria-label="Date range" value={range} onChange={(e) => setRange(Number(e.target.value))} style={{ ...inputStyle, width: 'auto' }}>
+    <div className="zk">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
+        <div>
+          <h1 style={{ fontSize: 26, margin: 0 }}>Home</h1>
+          <p className="zk-muted" style={{ margin: '4px 0 0', fontSize: 14 }}>How your markets, vendors and guests are doing.</p>
+        </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <select aria-label="Date range" value={range} onChange={(e) => setRange(Number(e.target.value))} className="zk-btn">
             {RANGES.map((r, i) => <option key={r.label} value={i}>{r.label}</option>)}
           </select>
-          <a className="btn ghost" href={'/api/admin/dashboard.csv' + (query ? '?' + query : '')}>Export</a>
-          <Link className="btn btn-ink" href="/admin/markets/new">Create market</Link>
-        </>}
-      />
+          <a className="zk-btn" href={'/api/admin/dashboard.csv' + (query ? '?' + query : '')}>Export</a>
+          <Link className="zk-btn primary" href="/admin/markets/new">Create market</Link>
+        </div>
+      </div>
 
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
-        <select aria-label="City" value={city} onChange={(e) => setCity(e.target.value)} style={{ ...inputStyle, width: 'auto', minWidth: 160 }}>
+        <select aria-label="City" value={city} onChange={(e) => setCity(e.target.value)} className="zk-btn">
           <option value="">All cities</option>{cities.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         <MarketSelect value={marketId} onChange={setMarketId} markets={markets.data} allowAll />
-        {error && <p role="alert" style={{ color: '#F87171', margin: 0, alignSelf: 'center' }}>{error}</p>}
+        {error && <p role="alert" style={{ color: '#B91C1C', margin: 0, alignSelf: 'center' }}>{error}</p>}
       </div>
 
-      {!cardsOk ? <p className="muted">Loading your numbers...</p> : (
+      {!cardsOk ? <p className="zk-muted">Loading your numbers...</p> : (
         <>
           {setupDone < setup.length && (
-            <Panel title={`Set up your season · ${setupDone} of ${setup.length} done`} style={{ marginBottom: 16 }}>
-              <div style={{ height: 8, borderRadius: 999, background: 'var(--track, #23493A)', overflow: 'hidden', marginBottom: 14 }}>
-                <div style={{ width: (setupDone / setup.length * 100) + '%', height: '100%', background: 'var(--green)' }} />
+            <section className="zk-card" style={{ marginBottom: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <h2 style={{ fontSize: 16, margin: 0 }}>Set up your season</h2>
+                <span className="zk-muted" style={{ fontSize: 13 }}>{setupDone} of {setup.length} done</span>
               </div>
-              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
-                {setup.map((s) => (
-                  <li key={s.label} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
-                    <span aria-hidden="true" style={{ width: 20, height: 20, borderRadius: 999, display: 'grid', placeItems: 'center', fontSize: 12, background: s.done ? 'var(--green)' : 'transparent', border: s.done ? 'none' : '1.5px solid var(--line)', color: '#0E2A1F' }}>{s.done ? '✓' : ''}</span>
-                    {s.done ? <span style={{ color: 'var(--muted)', textDecoration: 'line-through' }}>{s.label}</span> : <Link href={s.href}>{s.label}</Link>}
-                  </li>
-                ))}
-              </ul>
-            </Panel>
+              <div className="zk-track" style={{ marginBottom: 6 }}><div style={{ width: (setupDone / setup.length * 100) + '%' }} /></div>
+              {setup.map((s) => (
+                <div key={s.label} className="zk-row">
+                  {rowIcon(s.done ? '#15803D' : '#94A3B8', s.done ? '✓' : '•')}
+                  <div style={{ fontSize: 14, fontWeight: 600, color: s.done ? 'var(--zk-muted)' : 'var(--zk-ink)' }}>{s.label}</div>
+                  {statusPill(s.done, 'Done', 'To do')}
+                  {!s.done && <Link className="zk-btn" href={s.href}>Open</Link>}
+                </div>
+              ))}
+            </section>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 16 }}>
-            <Metric label="Booth fees received" value={money(data.cards.booth_fees_cents)}
-              sub={`${data.vendors.fees_by_market.length} market${data.vendors.fees_by_market.length === 1 ? '' : 's'} in view`}
-              spark={data.vendors.fees_by_market.map((f) => f.amount_cents)} />
-            <Metric label="Booths sold" value={data.cards.booths_sold}
-              sub={`${booths ? Math.round(data.cards.booths_sold / booths * 100) : 0}% of ${booths} · ${data.cards.booths_available} free`} href="/admin/booths" />
-            <Metric label="Guests attended" value={totals.attended}
-              sub={`${totals.registered} registered · ${totals.walkins} walk-ins`} spark={byDate.map((r) => r.attended)} href="/admin/guests" />
-            <Metric label="Awaiting review" value={data.cards.applications_awaiting_review}
-              sub="Paid applications to check" href="/admin/applications?status=under_review" />
-          </div>
+          <section className="zk-card" style={{ marginBottom: 16 }}>
+            <h2 style={{ fontSize: 16, margin: '0 0 6px' }}>Season at a glance</h2>
+            <div className="zk-row">
+              {rowIcon('#2563EB', 'B')}
+              <div><div style={{ fontWeight: 600, fontSize: 14 }}>Booth fees received</div><div className="zk-muted" style={{ fontSize: 13 }}>{data.vendors.fees_by_market.length} market{data.vendors.fees_by_market.length === 1 ? '' : 's'} in view</div></div>
+              <strong style={{ fontSize: 18, fontVariantNumeric: 'tabular-nums' }}>{money(data.cards.booth_fees_cents)}</strong>
+              <Sparkline values={data.vendors.fees_by_market.map((f) => f.amount_cents)} width={120} height={32} />
+            </div>
+            <div className="zk-row">
+              {rowIcon('#7C3AED', 'S')}
+              <div><div style={{ fontWeight: 600, fontSize: 14 }}>Booths sold</div><div className="zk-muted" style={{ fontSize: 13 }}>{booths ? Math.round(data.cards.booths_sold / booths * 100) : 0}% of {booths} · {data.cards.booths_available} free</div></div>
+              <strong style={{ fontSize: 18 }}>{data.cards.booths_sold}</strong>
+              <Link className="zk-link" href="/admin/booths">Manage booths</Link>
+            </div>
+            <div className="zk-row">
+              {rowIcon('#0D9488', 'G')}
+              <div><div style={{ fontWeight: 600, fontSize: 14 }}>Guests attended</div><div className="zk-muted" style={{ fontSize: 13 }}>{totals.registered} registered · {totals.walkins} walk-ins</div></div>
+              <strong style={{ fontSize: 18 }}>{totals.attended}</strong>
+              <Link className="zk-link" href="/admin/guests">View guests</Link>
+            </div>
+            <div className="zk-row">
+              {rowIcon(data.cards.applications_awaiting_review ? '#D97706' : '#94A3B8', 'A')}
+              <div><div style={{ fontWeight: 600, fontSize: 14 }}>Applications awaiting review</div><div className="zk-muted" style={{ fontSize: 13 }}>Paid applications to check</div></div>
+              {statusPill(!data.cards.applications_awaiting_review, 'Clear', `${data.cards.applications_awaiting_review} to review`)}
+              <Link className="zk-btn" href="/admin/applications?status=under_review">Review</Link>
+            </div>
+          </section>
 
           <div className="dash-row" style={{ display: 'grid', gap: 16, marginBottom: 16, alignItems: 'start' }}>
-            <Panel title="Guests over the season" action={<Tabs tabs={seasonTabs} value={metric} onChange={setMetric} />}>
-              <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-.02em', marginBottom: 6, fontVariantNumeric: 'tabular-nums' }}>
-                {totals[metric]} <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--muted)' }}>{seasonTabs.find((t) => t.key === metric).label.toLowerCase()}</span>
+            <section className="zk-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+                <h2 style={{ fontSize: 16, margin: 0 }}>Guests over the season</h2>
+                <div className="zk-tabs" role="tablist" style={{ display: 'flex', gap: 6 }}>
+                  {seasonTabs.map((t) => (
+                    <button key={t.key} type="button" role="tab" aria-selected={metric === t.key} onClick={() => setMetric(t.key)}>{t.label}</button>
+                  ))}
+                </div>
+              </div>
+              <div style={{ fontSize: 28, fontWeight: 700, marginBottom: 4, fontVariantNumeric: 'tabular-nums' }}>
+                {totals[metric]} <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--zk-muted)' }}>{seasonTabs.find((t) => t.key === metric).label.toLowerCase()}</span>
               </div>
               {byDate.length ? (
                 <AreaChart labels={byDate.map((r) => shortDate(r.date))} series={[
                   { key: metric, label: seasonTabs.find((t) => t.key === metric).label, color: tabColour, values: byDate.map((r) => r[metric]) },
                 ]} />
-              ) : <p className="muted">No markets in this view yet.</p>}
-            </Panel>
-            <Panel title="Booths by tier">
+              ) : <p className="zk-muted">No markets in this view yet.</p>}
+            </section>
+            <section className="zk-card">
+              <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>Booths by tier</h2>
               {data.vendors.booths_by_tier.length ? (
                 <Donut centre={data.cards.booths_sold} sub="booths sold"
                   parts={data.vendors.booths_by_tier.map((t, i) => ({ label: cap(t.tier), value: t.n, color: PALETTE[i % PALETTE.length] }))} />
-              ) : <p className="muted">No booths sold in this view yet.</p>}
-            </Panel>
+              ) : <p className="zk-muted">No booths sold in this view yet.</p>}
+            </section>
           </div>
 
           <div className="dash-row" style={{ display: 'grid', gap: 16, marginBottom: 16, alignItems: 'start' }}>
-            <Panel title="Recent activity" action={<Link href="/admin/activity" className="small">View all</Link>}>
-              {!activity.data ? <p className="muted">Loading...</p> : activity.data.length ? (
-                <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                  {activity.data.map((a, i) => (
-                    <li key={a.id ?? i} style={{ display: 'grid', gridTemplateColumns: '10px 1fr', gap: 12, padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
-                      <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--green)', marginTop: 6 }} />
-                      <div style={{ display: 'grid', gap: 2 }}>
-                        <span style={{ fontSize: 14 }}>{cap(a.action).replace(/\./g, ' · ')}</span>
-                        <span className="small muted">{a.actor_name || a.actor_email || 'System'} · {fmtDateTime(a.created_at)}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : <p className="muted" style={{ margin: 0 }}>Nothing has happened yet.</p>}
-            </Panel>
-            <Panel title="Booth fees by market">
+            <section className="zk-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <h2 style={{ fontSize: 16, margin: 0 }}>Recent activity</h2>
+                <Link className="zk-link" href="/admin/activity">Show all activity</Link>
+              </div>
+              {!activity.data ? <p className="zk-muted">Loading...</p> : activity.data.length ? activity.data.map((a, i) => (
+                <div key={a.id ?? i} className="zk-row" style={{ gridTemplateColumns: '40px minmax(0,1fr)' }}>
+                  {rowIcon('#2563EB', (a.actor_name || a.actor_email || 'S').charAt(0).toUpperCase())}
+                  <div>
+                    <div style={{ fontSize: 14 }}>{cap(a.action).replace(/\./g, ' · ')}</div>
+                    <div className="zk-muted" style={{ fontSize: 12 }}>{a.actor_name || a.actor_email || 'System'} · {fmtDateTime(a.created_at)}</div>
+                  </div>
+                </div>
+              )) : <p className="zk-muted">Nothing has happened yet.</p>}
+            </section>
+            <section className="zk-card">
+              <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>Booth fees by market</h2>
               <HBars items={data.vendors.fees_by_market} label="market" value="amount_cents" format={money} />
-            </Panel>
-            <Panel title="Top listings" action={<Link href="/admin/marketplace" className="small">Marketplace</Link>}>
+            </section>
+            <section className="zk-card">
+              <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>Top listings</h2>
               {data.marketplace.top_listings.length ? (
                 <HBars items={data.marketplace.top_listings} label="name" value="views" format={(v) => `${v} views`} />
-              ) : <p className="muted" style={{ margin: 0 }}>No listing views yet.</p>}
-            </Panel>
+              ) : <p className="zk-muted" style={{ margin: 0 }}>No listing views yet.</p>}
+            </section>
           </div>
 
           <div className="dash-row" style={{ display: 'grid', gap: 16, marginBottom: 16, alignItems: 'start' }}>
-            <Panel title="Applications by status">
+            <section className="zk-card">
+              <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>Applications by status</h2>
               {data.vendors.by_status.length ? (
                 <Donut centre={data.vendors.by_status.reduce((n, s) => n + s.n, 0)} sub="applications"
                   parts={data.vendors.by_status.map((s) => ({ label: cap(s.status), value: s.n, color: STATUS_COLOURS[s.status] || '#94A3B8' }))} />
-              ) : <p className="muted" style={{ margin: 0 }}>No applications yet.</p>}
-            </Panel>
-            <Panel title="Marketplace">
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                <Metric label="Active" value={data.marketplace.active} sub={`${data.marketplace.new_last_30_days} new in 30 days`} />
-                <Metric label="Listings" value={data.marketplace.listings} sub={`${data.marketplace.lapsed} lapsed`} />
-                <Metric label="Buyer chats" value={data.marketplace.chats_started} sub="Started" />
-                <Metric label="Upcoming markets" value={data.cards.upcoming_markets} sub="Published" href="/admin/markets" />
-              </div>
-            </Panel>
+              ) : <p className="zk-muted" style={{ margin: 0 }}>No applications yet.</p>}
+            </section>
+            <section className="zk-card">
+              <h2 style={{ fontSize: 16, margin: '0 0 6px' }}>Marketplace</h2>
+              <div className="zk-row"><div style={{ fontSize: 14 }}>Active subscriptions</div><div /><strong>{data.marketplace.active}</strong><span className="zk-muted" style={{ fontSize: 12 }}>{data.marketplace.new_last_30_days} new in 30 days</span></div>
+              <div className="zk-row"><div style={{ fontSize: 14 }}>Listings live</div><div /><strong>{data.marketplace.listings}</strong><span className="zk-muted" style={{ fontSize: 12 }}>{data.marketplace.lapsed} lapsed</span></div>
+              <div className="zk-row"><div style={{ fontSize: 14 }}>Buyer chats</div><div /><strong>{data.marketplace.chats_started}</strong><span className="zk-muted" style={{ fontSize: 12 }}>started</span></div>
+              <div className="zk-row"><div style={{ fontSize: 14 }}>Upcoming markets</div><div /><strong>{data.cards.upcoming_markets}</strong><Link className="zk-link" href="/admin/markets">Manage</Link></div>
+            </section>
           </div>
 
-          <Section title="Attendance by market">
+          <section className="zk-card" style={{ marginBottom: 16 }}>
+            <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>Attendance by market</h2>
             <Table
               cols={[
                 { key: 'market', label: 'Market' },
@@ -238,14 +272,16 @@ export default function AdminHome() {
               ]}
               rows={perMarket}
             />
-          </Section>
-          <Section title="Vendor no-shows per market">
+          </section>
+          <section className="zk-card" style={{ marginBottom: 16 }}>
+            <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>Vendor no-shows per market</h2>
             <Table cols={[{ key: 'market', label: 'Market' }, { key: 'count', label: 'No-shows' }]} rows={data.vendors.no_shows} empty="No vendor no-shows recorded yet." />
-          </Section>
+          </section>
         </>
       )}
 
-      <Section title="Compare two markets">
+      <section className="zk-card">
+        <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>Compare two markets</h2>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
           <MarketSelect value={compare.a} onChange={(v) => setCompare({ ...compare, a: v })} markets={markets.data} />
           <MarketSelect value={compare.b} onChange={(v) => setCompare({ ...compare, b: v })} markets={markets.data} />
@@ -268,7 +304,7 @@ export default function AdminHome() {
             </table>
           </div>
         )}
-      </Section>
-    </>
+      </section>
+    </div>
   );
 }

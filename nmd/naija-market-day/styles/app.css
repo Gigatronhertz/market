@@ -352,3 +352,36 @@ form.inline label{margin-bottom:6px}
 .dash-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,.12); }
 .dash-greet { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .dash-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--soft, #EEF3F0); color: var(--ink); }
+
+/* Light admin home, settings-style rows (scoped to .zk so other admin pages keep their theme) */
+.zk { --zk-bg:#F3F5F8; --zk-card:#FFFFFF; --zk-line:#E4E8EE; --zk-ink:#1D2633; --zk-muted:#6B7685; --zk-accent:#2563EB; --zk-ok:#E7F6EE; --zk-ok-ink:#15803D; --zk-warn:#FEF3E2; --zk-warn-ink:#B45309;
+  background: var(--zk-bg); color: var(--zk-ink); border-radius: 14px; padding: 24px; }
+.zk h1, .zk h2, .zk h3 { color: var(--zk-ink); }
+.zk .zk-card { background: var(--zk-card); border: 1px solid var(--zk-line); border-radius: 12px; padding: 20px; }
+.zk .zk-muted { color: var(--zk-muted); }
+.zk .zk-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto auto; gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--zk-line); }
+.zk .zk-row:first-child { border-top: 0; }
+.zk .zk-ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.zk .zk-pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--zk-ok); color: var(--zk-ok-ink); white-space: nowrap; }
+.zk .zk-pill.warn { background: var(--zk-warn); color: var(--zk-warn-ink); }
+.zk .zk-pill.idle { background: #EEF1F5; color: var(--zk-muted); }
+.zk .zk-btn { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--zk-line); background: #fff; color: var(--zk-ink); cursor: pointer; text-decoration: none; display: inline-block; }
+.zk .zk-btn.primary { background: var(--zk-accent); border-color: var(--zk-accent); color: #fff; }
+.zk .zk-link { color: var(--zk-accent); font-size: 13px; text-decoration: none; }
+.zk .zk-tabs button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--zk-line); background: #fff; color: var(--zk-muted); cursor: pointer; }
+.zk .zk-tabs button[aria-selected="true"] { color: var(--zk-accent); border-color: var(--zk-accent); }
+.zk .zk-track { height: 8px; border-radius: 999px; background: #E4E8EE; overflow: hidden; }
+.zk .zk-track > div { height: 100%; background: var(--zk-accent); }
+@media (max-width: 720px) { .zk { padding: 14px; } .zk .zk-row { grid-template-columns: 40px minmax(0,1fr); } .zk .zk-row > :nth-child(n+3) { grid-column: 2; justify-self: start; } }
+
+/* Light tokens for the admin home, so shared components (tables, selects, charts) read correctly on white */
+.zk { --ink:#1D2633; --muted:#6B7685; --line:#E4E8EE; --track:#E4E8EE; --input-bg:#FFFFFF; --soft:#EEF1F5; --hi:#15803D; }
+.zk select, .zk input { background:#fff; color:var(--zk-ink); border:1px solid var(--zk-line); }
+.zk a.zk-btn, .zk a.zk-btn:hover { color: var(--zk-ink); text-decoration: none; }
+.zk a.zk-btn.primary { color:#fff; }
+.zk .table-wrap { background:#fff; border:1px solid var(--zk-line); border-radius:12px; }
+.zk table, .zk th, .zk td { background:#fff; color:var(--zk-ink); border-color:var(--zk-line); }
+.zk th { color: var(--zk-muted); font-weight:600; }
+.zk .zk-link:hover { text-decoration: underline; }
+.zk .zk-btn, .zk select.zk-btn { background:#fff !important; color:var(--zk-ink) !important; border:1px solid var(--zk-line) !important; }
+.zk th { background:#F7F9FB !important; }

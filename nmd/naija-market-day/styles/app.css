@@ -385,3 +385,5 @@ form.inline label{margin-bottom:6px}
 .zk .zk-link:hover { text-decoration: underline; }
 .zk .zk-btn, .zk select.zk-btn { background:#fff !important; color:var(--zk-ink) !important; border:1px solid var(--zk-line) !important; }
 .zk th { background:#F7F9FB !important; }
+.zk .shell-switcher, .zk .biz-switch select, .zk select { background:#fff !important; color:var(--zk-ink) !important; border:1px solid var(--zk-line) !important; }
+.zk input[type=search], .zk input[type=text], .zk input[type=date] { background:#fff !important; color:var(--zk-ink) !important; }

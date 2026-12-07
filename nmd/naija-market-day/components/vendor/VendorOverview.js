@@ -6,19 +6,22 @@ import { fmtDate, money } from '../../lib/format';
 import { useBusiness, BusinessSwitcher } from '../useBusiness';
 import { Donut } from '../admin/Charts';
 
-// Vendor overview, styled like a store dashboard: greeting, headline numbers, application mix,
-// next market, QR check-in and products. Numbers come from /vendor/dashboard and /vendor/listings.
+// Vendor overview in the same light settings-style layout as the admin home (.zk).
+// Numbers come from /vendor/dashboard and /vendor/listings.
 const STATUS_COLOURS = { under_review: '#F2D84B', more_info: '#FB923C', approved: '#3CC08A', declined: '#F87171', submitted: '#60A5FA', waitlisted: '#A78BFA', draft: '#94A3B8', offered: '#7BE0B4' };
 
-function Tile({ label, value, sub, href }) {
-  const inner = (
-    <div className="card dash-tile" style={{ display: 'grid', gap: 6, height: '100%', padding: 20 }}>
-      <div style={{ fontSize: 13, color: 'var(--muted)' }}>{label}</div>
-      <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-.02em', fontVariantNumeric: 'tabular-nums' }}>{String(value)}</div>
-      {sub && <div style={{ fontSize: 13, color: 'var(--hi)' }}>{sub}</div>}
+function Row({ icon, bg, title, sub, right, action }) {
+  return (
+    <div className="zk-row">
+      <span className="zk-ico" style={{ background: bg }}>{icon}</span>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontWeight: 600, fontSize: 14 }}>{title}</div>
+        {sub && <div className="zk-muted" style={{ fontSize: 13 }}>{sub}</div>}
+      </div>
+      <div>{right}</div>
+      <div>{action}</div>
     </div>
   );
-  return href ? <Link href={href} style={{ color: 'inherit', textDecoration: 'none' }}>{inner}</Link> : inner;
 }
 
 export default function VendorOverview() {
@@ -52,78 +55,87 @@ export default function VendorOverview() {
   const mix = d ? Object.entries(counts).map(([status, n]) => ({ label: status.replace(/_/g, ' '), value: n, color: STATUS_COLOURS[status] || '#94A3B8' })) : [];
 
   return (
-    <>
-      <div className="pagehead dash-greet">
+    <div className="zk">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
         <div>
-          <h1>{greeting}</h1>
-          <p>Applications, booths, chats and your products in one place.</p>
+          <h1 style={{ fontSize: 26, margin: 0 }}>{greeting}</h1>
+          <p className="zk-muted" style={{ margin: '4px 0 0', fontSize: 14 }}>Applications, booths, chats and your products in one place.</p>
         </div>
-        {d?.next_market && <span className="dash-chip">Next market: {d.next_market.name} · {fmtDate(d.next_market.date)}</span>}
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <BusinessSwitcher businesses={businesses} value={bizId} onChange={setBizId} />
+          <Link className="zk-btn primary" href="/vendor/products/new">Add product</Link>
+        </div>
       </div>
-      <BusinessSwitcher businesses={businesses} value={bizId} onChange={setBizId} />
       {error && <div className="alert bad">{error}</div>}
 
       {d && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 16, margin: '16px 0 20px' }}>
-          <Tile label="Applications" value={d.applications_total} href="/vendor/applications" sub="All markets" />
-          <Tile label="Under review" value={counts.under_review || 0} href="/vendor/applications" sub="Waiting on the team" />
-          <Tile label="Need your reply" value={counts.more_info || 0} href="/vendor/applications" sub={counts.more_info ? 'Action needed' : 'All caught up'} />
-          <Tile label="Approved" value={counts.approved || 0} href="/vendor/applications" sub="Ready to trade" />
-          <Tile label="Unread messages" value={d.unread_messages} href="/vendor/messages" sub={d.unread_messages ? 'From buyers' : 'No new messages'} />
-          <Tile label="Marketplace" value={marketplaceLabel} href="/vendor/marketplace" sub={`${live} product${live === 1 ? '' : 's'} live`} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 16 }}>
+          {[
+            ['Applications', d.applications_total, '/vendor/applications', 'All markets'],
+            ['Under review', counts.under_review || 0, '/vendor/applications', 'Waiting on the team'],
+            ['Need your reply', counts.more_info || 0, '/vendor/applications', counts.more_info ? 'Action needed' : 'All caught up'],
+            ['Approved', counts.approved || 0, '/vendor/applications', 'Ready to trade'],
+            ['Unread messages', d.unread_messages, '/vendor/messages', d.unread_messages ? 'From buyers' : 'No new messages'],
+            ['Marketplace', marketplaceLabel, '/vendor/marketplace', `${live} product${live === 1 ? '' : 's'} live`],
+          ].map(([label, value, href, subText]) => (
+            <Link key={label} href={href} className="zk-card" style={{ color: 'inherit', textDecoration: 'none', padding: 16 }}>
+              <div className="zk-muted" style={{ fontSize: 13 }}>{label}</div>
+              <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>{String(value)}</div>
+              <div className="zk-muted" style={{ fontSize: 12, marginTop: 2 }}>{subText}</div>
+            </Link>
+          ))}
         </div>
       )}
 
       <div className="dash-row" style={{ display: 'grid', gap: 16, alignItems: 'start' }}>
-        <section className="card" style={{ padding: 20 }}>
-          <h3 style={{ margin: '0 0 14px' }}>Application mix</h3>
+        <section className="zk-card">
+          <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>Application mix</h2>
           {mix.length ? (
             <Donut centre={d.applications_total} sub="applications" parts={mix} />
-          ) : <p className="muted" style={{ margin: 0 }}>Your applications will appear here once you apply to a market.</p>}
+          ) : <p className="zk-muted" style={{ margin: 0 }}>Your applications will appear here once you apply to a market.</p>}
         </section>
         <div style={{ display: 'grid', gap: 16 }}>
-          <section className="card" style={{ padding: 20 }}>
-            <h3 style={{ margin: '0 0 14px' }}>Booth and payments</h3>
+          <section className="zk-card">
+            <h2 style={{ fontSize: 16, margin: '0 0 6px' }}>Booth and payments</h2>
             {d?.next_market ? (
-              <div className="stack">
-                <div className="line"><span className="muted">Market</span><span>{d.next_market.name} · {d.next_market.city}</span></div>
-                <div className="line"><span className="muted">Date</span><span>{fmtDate(d.next_market.date)}</span></div>
-                <div className="line"><span className="muted">Booth</span><span>{d.next_market.booth || 'To be confirmed'}</span></div>
-                <Link className="btn primary" href="/vendor/booth">Pay booth fee</Link>
-              </div>
-            ) : <p className="muted" style={{ margin: 0 }}>No approved upcoming market yet. <Link href="/markets">Apply to a market</Link>.</p>}
+              <>
+                <div style={{ display: 'grid', gap: 10 }}>
+                  <div style={{ fontWeight: 700, fontSize: 16 }}>{d.next_market.name}</div>
+                  <div className="zk-muted" style={{ fontSize: 13 }}>{d.next_market.city} · {fmtDate(d.next_market.date)}</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, borderTop: '1px solid var(--zk-line)', paddingTop: 10 }}>
+                    <span>Booth <strong>{d.next_market.booth || 'to be confirmed'}</strong></span>
+                    <Link className="zk-btn primary" href="/vendor/booth">Pay booth fee</Link>
+                  </div>
+                </div>
+              </>
+            ) : <p className="zk-muted" style={{ margin: 0 }}>No approved upcoming market yet. <Link href="/markets" className="zk-link">Apply to a market</Link>.</p>}
           </section>
-          <section className="card" style={{ padding: 20, textAlign: 'center' }}>
-            <h3 style={{ margin: '0 0 10px' }}>QR check-in</h3>
-            {qr ? <img className="qr" src={qr} alt="Your vendor QR code" /> : <p className="muted" style={{ margin: 0 }}>Your code appears here once an application is approved.</p>}
-            <div className="small muted" style={{ marginTop: 8 }}>Show this code to NMD staff when you arrive.</div>
+          <section className="zk-card" style={{ textAlign: 'center' }}>
+            <h2 style={{ fontSize: 16, margin: '0 0 10px' }}>QR check-in</h2>
+            {qr ? <img className="qr" src={qr} alt="Your vendor QR code" /> : <p className="zk-muted" style={{ margin: 0 }}>Your code appears here once an application is approved.</p>}
+            <div className="zk-muted" style={{ fontSize: 12, marginTop: 8 }}>Show this code to NMD staff when you arrive.</div>
           </section>
         </div>
       </div>
 
-      <section className="card" style={{ padding: 20, marginTop: 16 }}>
-        <div className="spread" style={{ marginBottom: 12 }}>
-          <h3 style={{ margin: 0 }}>Products</h3>
-          <Link className="btn primary small-btn" href="/vendor/products/new">Add product</Link>
+      <section className="zk-card" style={{ marginTop: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+          <h2 style={{ fontSize: 16, margin: 0 }}>Products</h2>
+          <Link className="zk-link" href="/vendor/products">Show all products</Link>
         </div>
         {listings.length ? (
-          <div className="table-wrap">
-            <table>
-              <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Status</th></tr></thead>
-              <tbody>
-                {listings.slice(0, 6).map((l) => (
-                  <tr key={l.id}>
-                    <td>{l.name}</td><td className="muted">{l.category || ''}</td>
-                    <td>{l.sale_price_cents ? money(l.sale_price_cents) : money(l.price_cents)}</td>
-                    <td><span className={'badge ' + (l.hidden ? '' : l.subscription_active ? 'ok' : 'bad')}>{l.hidden ? 'Draft' : l.subscription_active ? 'Live' : 'Offline'}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="small muted" style={{ marginTop: 8 }}>{live} live now.</p>
-          </div>
-        ) : <p className="muted" style={{ margin: 0 }}>No products yet. Add your first product.</p>}
+          <>
+            {listings.slice(0, 6).map((l) => (
+              <Row key={l.id}
+                icon={(l.name || '?').charAt(0).toUpperCase()} bg="#7C3AED"
+                title={l.name} sub={l.category || 'No category'}
+                right={<strong>{l.sale_price_cents ? money(l.sale_price_cents) : money(l.price_cents)}</strong>}
+                action={<span className={'zk-pill ' + (l.hidden ? 'idle' : l.subscription_active ? '' : 'warn')}>{l.hidden ? 'Draft' : l.subscription_active ? 'Live' : 'Offline'}</span>} />
+            ))}
+            <p className="zk-muted" style={{ fontSize: 13, margin: '8px 0 0' }}>{live} live now.</p>
+          </>
+        ) : <p className="zk-muted" style={{ margin: 0 }}>No products yet. Add your first product.</p>}
       </section>
-    </>
+    </div>
   );
 }

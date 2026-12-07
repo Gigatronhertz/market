@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
 import { Table, MarketSelect, money, fmtDate, fmtDateTime, useData } from '@/components/admin/ui';
 import { Sparkline, AreaChart, Donut, HBars } from '@/components/admin/Charts';
+import OrdersTable from '@/components/admin/OrdersTable';
 
 // Admin home, laid out like the Shopify admin home: header with a date-range control, a setup checklist,
 // a row of headline numbers with sparklines, one large chart with metric tabs, then activity and top lists.
@@ -258,6 +259,8 @@ export default function AdminHome() {
               <div className="zk-row"><div style={{ fontSize: 14 }}>Upcoming markets</div><div /><strong>{data.cards.upcoming_markets}</strong><Link className="zk-link" href="/admin/markets">Manage</Link></div>
             </section>
           </div>
+
+          <OrdersTable query={query} />
 
           <section className="zk-card" style={{ marginBottom: 16 }}>
             <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>Attendance by market</h2>

@@ -43,14 +43,14 @@ export default function AdminShell({ children }) {
 
   // The login screen has no menu.
   if (path === '/admin/login') return <main id="main" className="wrap" style={{ padding: '56px 16px' }}>{children}</main>;
-  if (!user) return <div className="shell dk"><main className="main"><p className="muted">Loading the admin panel...</p></main></div>;
+  if (!user) return <div className="shell dk ref"><main className="main"><p className="muted">Loading the admin panel...</p></main></div>;
 
   const isAdmin = (user?.roles || []).includes('admin');
   const groups = isAdmin ? MENU : [['Check-in', [['/admin/checkin', 'Check-in']]]];
   const isOn = (href) => (href === '/admin' ? path === '/admin' : path === href || path?.startsWith(href + '/'));
 
   return (
-    <div className="shell dk">
+    <div className="shell dk ref">
       <nav className="side" aria-label="Admin sections">
         <Link className="brand" href="/"><span className="logo-mark">N</span>NMD Admin</Link>
         {groups.map(([label, items]) => (

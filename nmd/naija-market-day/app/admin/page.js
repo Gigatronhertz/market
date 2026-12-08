@@ -8,8 +8,8 @@ import OrdersTable from '@/components/admin/OrdersTable';
 
 // Admin home, laid out like the Shopify admin home: header with a date-range control, a setup checklist,
 // a row of headline numbers with sparklines, one large chart with metric tabs, then activity and top lists.
-const STATUS_COLOURS = { under_review: '#F2D84B', more_info: '#FB923C', approved: '#3CC08A', declined: '#F87171', submitted: '#60A5FA', waitlisted: '#A78BFA', draft: '#94A3B8', offered: '#7BE0B4' };
-const PALETTE = ['#3CC08A', '#F2D84B', '#7BE0B4', '#60A5FA', '#F472B6', '#A78BFA'];
+const STATUS_COLOURS = { under_review: '#919eab', more_info: '#2a7fb8', approved: '#212b36', declined: '#c0392b', submitted: '#637381', waitlisted: '#454f5b', draft: '#c4cdd5', offered: '#5b8fb9' };
+const PALETTE = ['#2a7fb8', '#454f5b', '#919eab', '#637381', '#c4cdd5', '#212b36'];
 const RANGES = [
   { label: 'All dates', from: '', to: '' },
   { label: 'Upcoming', from: 'today', to: '' },
@@ -98,9 +98,9 @@ export default function AdminHome() {
   const booths = data ? data.cards.booths_sold + data.cards.booths_available + (data.cards.booths_reserved || 0) : 0;
   const cardsOk = !!data;
   const seasonTabs = [
-    { key: 'registered', label: 'Registered', color: '#60A5FA' },
-    { key: 'attended', label: 'Attended', color: '#3CC08A' },
-    { key: 'walkins', label: 'Walk-ins', color: '#F2D84B' },
+    { key: 'registered', label: 'Registered', color: '#2a7fb8' },
+    { key: 'attended', label: 'Attended', color: '#212b36' },
+    { key: 'walkins', label: 'Walk-ins', color: '#919eab' },
   ];
   const tabColour = seasonTabs.find((t) => t.key === metric).color;
 
@@ -150,7 +150,7 @@ export default function AdminHome() {
               <div className="zk-track" style={{ marginBottom: 6 }}><div style={{ width: (setupDone / setup.length * 100) + '%' }} /></div>
               {setup.map((s) => (
                 <div key={s.label} className="zk-row">
-                  {rowIcon(s.done ? '#15803D' : '#94A3B8', s.done ? '✓' : '•')}
+                  {rowIcon(s.done ? '#212b36' : '#94A3B8', s.done ? '✓' : '•')}
                   <div style={{ fontSize: 14, fontWeight: 600, color: s.done ? 'var(--zk-muted)' : 'var(--zk-ink)' }}>{s.label}</div>
                   {statusPill(s.done, 'Done', 'To do')}
                   {!s.done && <Link className="zk-btn" href={s.href}>Open</Link>}
@@ -162,25 +162,25 @@ export default function AdminHome() {
           <section className="zk-card" style={{ marginBottom: 16 }}>
             <h2 style={{ fontSize: 16, margin: '0 0 6px' }}>Season at a glance</h2>
             <div className="zk-row">
-              {rowIcon('#2563EB', 'B')}
+              {rowIcon('#2a7fb8', 'B')}
               <div><div style={{ fontWeight: 600, fontSize: 14 }}>Booth fees received</div><div className="zk-muted" style={{ fontSize: 13 }}>{data.vendors.fees_by_market.length} market{data.vendors.fees_by_market.length === 1 ? '' : 's'} in view</div></div>
               <strong style={{ fontSize: 18, fontVariantNumeric: 'tabular-nums' }}>{money(data.cards.booth_fees_cents)}</strong>
               <Sparkline values={data.vendors.fees_by_market.map((f) => f.amount_cents)} width={120} height={32} />
             </div>
             <div className="zk-row">
-              {rowIcon('#7C3AED', 'S')}
+              {rowIcon('#454f5b', 'S')}
               <div><div style={{ fontWeight: 600, fontSize: 14 }}>Booths sold</div><div className="zk-muted" style={{ fontSize: 13 }}>{booths ? Math.round(data.cards.booths_sold / booths * 100) : 0}% of {booths} · {data.cards.booths_available} free</div></div>
               <strong style={{ fontSize: 18 }}>{data.cards.booths_sold}</strong>
               <Link className="zk-link" href="/admin/booths">Manage booths</Link>
             </div>
             <div className="zk-row">
-              {rowIcon('#0D9488', 'G')}
+              {rowIcon('#637381', 'G')}
               <div><div style={{ fontWeight: 600, fontSize: 14 }}>Guests attended</div><div className="zk-muted" style={{ fontSize: 13 }}>{totals.registered} registered · {totals.walkins} walk-ins</div></div>
               <strong style={{ fontSize: 18 }}>{totals.attended}</strong>
               <Link className="zk-link" href="/admin/guests">View guests</Link>
             </div>
             <div className="zk-row">
-              {rowIcon(data.cards.applications_awaiting_review ? '#D97706' : '#94A3B8', 'A')}
+              {rowIcon(data.cards.applications_awaiting_review ? '#919eab' : '#94A3B8', 'A')}
               <div><div style={{ fontWeight: 600, fontSize: 14 }}>Applications awaiting review</div><div className="zk-muted" style={{ fontSize: 13 }}>Paid applications to check</div></div>
               {statusPill(!data.cards.applications_awaiting_review, 'Clear', `${data.cards.applications_awaiting_review} to review`)}
               <Link className="zk-btn" href="/admin/applications?status=under_review">Review</Link>
@@ -223,7 +223,7 @@ export default function AdminHome() {
               </div>
               {!activity.data ? <p className="zk-muted">Loading...</p> : activity.data.length ? activity.data.map((a, i) => (
                 <div key={a.id ?? i} className="zk-row" style={{ gridTemplateColumns: '40px minmax(0,1fr)' }}>
-                  {rowIcon('#2563EB', (a.actor_name || a.actor_email || 'S').charAt(0).toUpperCase())}
+                  {rowIcon('#2a7fb8', (a.actor_name || a.actor_email || 'S').charAt(0).toUpperCase())}
                   <div>
                     <div style={{ fontSize: 14 }}>{cap(a.action).replace(/\./g, ' · ')}</div>
                     <div className="zk-muted" style={{ fontSize: 12 }}>{a.actor_name || a.actor_email || 'System'} · {fmtDateTime(a.created_at)}</div>

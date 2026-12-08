@@ -56,10 +56,10 @@ export default function VendorShell({ children }) {
   ];
   const isOn = (href) => (href === '/vendor' ? path === '/vendor' : path?.startsWith(href));
 
-  if (user === undefined) return <div className="shell dk"><main className="main"><p className="muted">Loading your portal...</p></main></div>;
+  if (user === undefined) return <div className="shell dk ref"><main className="main"><p className="muted">Loading your portal...</p></main></div>;
 
   return (
-    <div className="shell dk">
+    <div className="shell dk ref">
       <nav className="side" aria-label="Vendor sections">
         <Link className="brand" href="/"><span className="logo-mark">N</span>NMD Vendor</Link>
         {groups.map((items, gi) => (

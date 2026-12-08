@@ -39,10 +39,10 @@ export default function BuyerShell({ children }) {
   ];
   const isOn = (href) => (href === '/buyer' ? path === '/buyer' : path?.startsWith(href));
 
-  if (user === undefined) return <div className="shell dk"><main className="main"><p className="muted">Loading your account...</p></main></div>;
+  if (user === undefined) return <div className="shell dk ref"><main className="main"><p className="muted">Loading your account...</p></main></div>;
 
   return (
-    <div className="shell dk">
+    <div className="shell dk ref">
       <nav className="side" aria-label="Buyer sections">
         <Link className="brand" href="/market-square"><span className="logo-mark">N</span>Marketplace</Link>
         {items.map(([href, label, count]) => (

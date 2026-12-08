@@ -8,7 +8,7 @@ import { Donut } from '../admin/Charts';
 
 // Vendor overview in the same light settings-style layout as the admin home (.zk).
 // Numbers come from /vendor/dashboard and /vendor/listings.
-const STATUS_COLOURS = { under_review: '#F2D84B', more_info: '#FB923C', approved: '#3CC08A', declined: '#F87171', submitted: '#60A5FA', waitlisted: '#A78BFA', draft: '#94A3B8', offered: '#7BE0B4' };
+const STATUS_COLOURS = { under_review: '#919eab', more_info: '#2a7fb8', approved: '#212b36', declined: '#c0392b', submitted: '#637381', waitlisted: '#454f5b', draft: '#c4cdd5', offered: '#5b8fb9' };
 
 function Row({ icon, bg, title, sub, right, action }) {
   return (
@@ -127,7 +127,7 @@ export default function VendorOverview() {
           <>
             {listings.slice(0, 6).map((l) => (
               <Row key={l.id}
-                icon={(l.name || '?').charAt(0).toUpperCase()} bg="#7C3AED"
+                icon={(l.name || '?').charAt(0).toUpperCase()} bg="#454f5b"
                 title={l.name} sub={l.category || 'No category'}
                 right={<strong>{l.sale_price_cents ? money(l.sale_price_cents) : money(l.price_cents)}</strong>}
                 action={<span className={'zk-pill ' + (l.hidden ? 'idle' : l.subscription_active ? '' : 'warn')}>{l.hidden ? 'Draft' : l.subscription_active ? 'Live' : 'Offline'}</span>} />

@@ -28,15 +28,16 @@ export default function NewsletterPrompt() {
 
   if (!show) return null;
   return (
-    <div role="dialog" aria-label="Subscribe to news" style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 60, background: '#fff', border: '1px solid var(--line)', borderRadius: 14, padding: 18, width: 'min(360px, calc(100vw - 32px))', boxShadow: '0 12px 36px rgba(0,0,0,.18)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: 12 }}>
-        <div>
-          <b>Get market news</b>
-          <p className="muted" style={{ margin: '4px 0 12px', fontSize: 14 }}>Dates, vendor giveaways and new markets, once in a while.</p>
-        </div>
-        <button className="btn ghost small-btn" type="button" aria-label="Close" onClick={close}>×</button>
+    <div role="dialog" aria-label="Get market updates" className="ds-prompt">
+      <div className="ds-prompt-bar" />
+      <div style={{ padding: '20px 22px 22px', position: 'relative' }}>
+        <button className="ds-prompt-x" type="button" aria-label="Dismiss" onClick={close}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+        <b style={{ display: 'block', font: '800 24px/1.1 var(--font-display)', letterSpacing: '-0.02em', paddingRight: 40 }}>Don&apos;t miss market day</b>
+        <p style={{ margin: '10px 0 12px', fontSize: 15, lineHeight: 1.5, color: 'var(--ink-700)' }}>Get dates, vendor giveaways and new stores in your inbox. One email per market.</p>
+        <NewsletterForm onSubscribed={close} />
       </div>
-      <NewsletterForm onSubscribed={close} />
     </div>
   );
 }

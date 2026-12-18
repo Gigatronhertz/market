@@ -44,7 +44,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--turmeric-400);outli
 .site-header{background:var(--garri-50);border-bottom:1px solid var(--ink-200);backdrop-filter:none}
 .site-header::before{content:"";display:block;height:5px;background:var(--pattern-awning-palm);border-bottom:1px solid var(--edge)}
 .site-header.scrolled{border-bottom-color:var(--ink-200)}
-.site-header .bar{height:68px;gap:20px}
+.site-header .bar{height:68px;min-height:68px;padding-top:0;padding-bottom:0;gap:20px;flex-wrap:nowrap}
+.site-header .nav{flex-wrap:nowrap;max-width:none;justify-content:flex-end;gap:2px}
+.site-header .nav .cta.ghost{background:var(--white);color:var(--ink-900);border:1px solid var(--edge)}
+.site-header .nav .cta.ghost:hover{background:var(--white);color:var(--ink-900)}
 .site-header .logo{font:800 22px/1 var(--font-display);letter-spacing:-.02em;color:var(--ink-900)}
 .site-header .logo .logo-mark{display:none}
 .nav{gap:2px;align-self:stretch;margin-left:auto}
@@ -56,10 +59,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--turmeric-400);outli
 .nav .cta.ghost{background:var(--white);box-shadow:none}
 .nav .cta:first-of-type:not(.ghost)+.cta.ghost{margin-left:6px}
 .menu-btn{border:2px solid var(--ink-900);background:var(--white);width:44px;height:44px}
-@media (max-width:1199px){
+@media (max-width:1359px){
   .site-header .nav{display:none}
   .site-header .menu-btn{display:flex}
-  .site-header.open .nav{display:flex;flex-direction:column;align-items:stretch;position:absolute;left:0;right:0;top:100%;background:var(--white);border-top:1px solid var(--ink-200);border-bottom:1px solid var(--ink-200);padding:8px 24px 20px;gap:0}
+  .site-header.open .nav{display:flex;flex-direction:column;align-items:stretch;position:absolute;opacity:1;transform:none;pointer-events:auto;box-shadow:var(--shadow-lift);left:0;right:0;top:100%;background:var(--white);border-top:1px solid var(--ink-200);border-bottom:1px solid var(--ink-200);padding:8px 24px 20px;gap:0}
   .site-header.open .nav a.link{min-height:48px;font-size:17px;border-bottom:1px solid var(--ink-100);margin:0;padding:0}
   .site-header.open .nav a.link.on{border-bottom-color:var(--ink-100);box-shadow:inset 4px 0 0 var(--turmeric-500);padding-left:10px}
   .site-header.open .nav .cta{margin:12px 0 0;height:48px;justify-content:center;font-size:15px}
@@ -274,3 +277,12 @@ main.page:has(> .ds-home){padding-top:0}
 .shell.ref .zk table,.shell.ref .zk th,.shell.ref .zk td{border-color:var(--ink-100)}
 .shell.ref .zk th{background:var(--garri-50)!important}
 .shell.ref .zk .table-wrap{border:1px solid var(--edge);border-radius:16px}
+.ds-pair .dark .newsletter-form{flex:0 0 auto;max-width:none;margin-top:auto}
+.ds-pair .dark .newsletter-form .consent,.ds-foot-top .newsletter-form .consent{color:var(--palm-100)}
+.ds-foot-top .newsletter-form .consent{color:var(--ink-300)}
+.field-row input{padding:13px 16px}
+/* newsletter prompt (WEB-11), from the design */
+.ds-prompt{position:fixed;right:20px;bottom:20px;z-index:90;width:min(380px,calc(100% - 40px));background:var(--white);border:1px solid var(--edge);border-radius:20px;box-shadow:var(--shadow-stamp-lg);overflow:hidden}
+.ds-prompt-bar{height:10px;background:var(--pattern-awning-palm);border-bottom:1px solid var(--edge)}
+.ds-prompt-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink-900);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;color:var(--ink-900)}
+.ds-prompt .newsletter-form{max-width:none}

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { PageHead, Section, Table, Status, Field, useData, useRun, fmtDate, inputStyle } from '@/components/admin/ui';
+import Select from '@/components/Select';
 
 // All accounts in one list, filters, and invitations for admins and check-in staff (ADM-61, ADM-63).
 export default function UsersPage() {
@@ -23,12 +24,12 @@ export default function UsersPage() {
       <PageHead title="Users" text="Every account on the platform. Find someone, open their profile, or invite an admin or check-in staff member." />
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
         <input style={{ ...inputStyle, width: 260 }} placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select value={role} onChange={(e) => setRole(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
+        <Select value={role} onChange={(e) => setRole(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
           <option value="">All roles</option><option value="admin">Admin</option><option value="staff">Check-in staff</option><option value="vendor">Vendor</option><option value="buyer">Buyer</option>
-        </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
+        </Select>
+        <Select value={status} onChange={(e) => setStatus(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
           <option value="">All statuses</option><option value="active">Active</option><option value="invited">Invited</option><option value="suspended">Suspended</option><option value="removed">Removed</option>
-        </select>
+        </Select>
       </div>
       <Table
         cols={[
@@ -49,13 +50,13 @@ export default function UsersPage() {
           <Field label="Name"><input required style={inputStyle} value={inv.name} onChange={(e) => setInv({ ...inv, name: e.target.value })} /></Field>
           <Field label="Email"><input required type="email" style={inputStyle} value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} /></Field>
           <Field label="Role">
-            <select style={inputStyle} value={inv.role} onChange={(e) => setInv({ ...inv, role: e.target.value })}><option value="staff">Check-in staff</option><option value="admin">Admin</option></select>
+            <Select style={inputStyle} value={inv.role} onChange={(e) => setInv({ ...inv, role: e.target.value })}><option value="staff">Check-in staff</option><option value="admin">Admin</option></Select>
           </Field>
           {inv.role === 'staff' && (
-            <Field label="Markets they check in for" hint="Hold Ctrl or Cmd to pick more than one.">
-              <select multiple size={4} style={inputStyle} value={inv.market_ids} onChange={(e) => setInv({ ...inv, market_ids: [...e.target.selectedOptions].map((o) => Number(o.value)) })}>
+            <Field group label="Markets they check in for" hint="Tick every market they check in for.">
+              <Select multiple style={inputStyle} value={inv.market_ids} onChange={(e) => setInv({ ...inv, market_ids: [...e.target.selectedOptions].map((o) => Number(o.value)) })}>
                 {(markets.data || []).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-              </select>
+              </Select>
             </Field>
           )}
           <div><button className="btn btn-ink" type="submit">Send invitation</button></div>

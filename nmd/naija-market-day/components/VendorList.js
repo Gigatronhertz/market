@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { fmtDate } from '../lib/format';
+import Select from '@/components/Select';
 
 // Vendor list for one market (WEB-19): search by name, filter by category. Browse only, no export.
 export default function VendorList({ market, marketId, initial = [] }) {
@@ -30,10 +31,10 @@ export default function VendorList({ market, marketId, initial = [] }) {
       </div>
       <div className="field-row" style={{ marginBottom: 18 }}>
         <input aria-label="Search vendors" placeholder="Search by business name" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)}>
+        <Select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="">All categories</option>
           {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
+        </Select>
       </div>
       <div className="table-wrap">
         <table>

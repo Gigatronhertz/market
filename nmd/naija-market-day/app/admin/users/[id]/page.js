@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { use, useState } from 'react';
 import { api } from '@/lib/api';
 import { PageHead, Section, Table, Status, Field, useData, useRun, fmtDate, fmtDateTime, inputStyle } from '@/components/admin/ui';
+import Select from '@/components/Select';
 
 // One user: details, role-specific activity, and account actions (ADM-62, ADM-64, ADM-65).
 export default function UserProfile({ params }) {
@@ -35,10 +36,10 @@ export default function UserProfile({ params }) {
 
       {roles.includes('staff') && (
         <Section title="Markets they check in for">
-          <Field label="Assigned markets">
-            <select multiple size={4} style={inputStyle} value={picked || (u.assigned_markets || []).map((m) => String(m.id))} onChange={(e) => setPicked([...e.target.selectedOptions].map((o) => o.value))}>
+          <Field group label="Assigned markets">
+            <Select multiple style={inputStyle} value={picked || (u.assigned_markets || []).map((m) => String(m.id))} onChange={(e) => setPicked([...e.target.selectedOptions].map((o) => o.value))}>
               {(markets.data || []).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-            </select>
+            </Select>
           </Field>
           <button className="btn btn-ink" type="button" style={{ marginTop: 10 }} onClick={() => run(() => api(`/admin/users/${id}/markets`, { method: 'PUT', body: { market_ids: (picked || []).map(Number) } }), 'Markets saved.')}>Save markets</button>
           <p className="muted" style={{ fontSize: 13 }}>Check-ins done: {u.checkins_done}</p>

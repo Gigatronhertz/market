@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { useToast } from '../Toast';
 import { money, fmtDate, fmtDateTime } from '../../lib/format';
+import Select from '@/components/Select';
 
 export { money, fmtDate, fmtDateTime };
 
@@ -88,13 +89,15 @@ export function Section({ title, actions, children }) {
   );
 }
 
-export function Field({ label, children, hint }) {
+// group: for a set of tick boxes (several choices), which must not sit inside one <label>.
+export function Field({ label, children, hint, group = false }) {
+  const Tag = group ? 'div' : 'label';
   return (
-    <label style={{ display: 'grid', gap: 6, fontSize: 14 }}>
+    <Tag style={{ display: 'grid', gap: 6, fontSize: 14 }} role={group ? 'group' : undefined} aria-label={group ? label : undefined}>
       <span style={{ fontWeight: 600 }}>{label}</span>
       {children}
       {hint && <span className="muted" style={{ fontSize: 12.5 }}>{hint}</span>}
-    </label>
+    </Tag>
   );
 }
 
@@ -122,11 +125,11 @@ export function readFile(file) {
 // Market picker used by most admin screens. Lists every market, newest first.
 export function MarketSelect({ value, onChange, markets, allowAll = false }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} style={{ ...inputStyle, width: 'auto', minWidth: 260 }}>
+    <Select value={value} onChange={(e) => onChange(e.target.value)} style={{ ...inputStyle, width: 'auto', minWidth: 260 }}>
       {allowAll && <option value="">All markets</option>}
       {!allowAll && !value && <option value="">Choose a market</option>}
       {(Array.isArray(markets) ? markets : []).filter(Boolean).map((m) => <option key={m.id} value={m.id}>{m.name} · {fmtDate(m.date)}</option>)}
-    </select>
+    </Select>
   );
 }
 

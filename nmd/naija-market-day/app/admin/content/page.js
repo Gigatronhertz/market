@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { PageHead, Section, Table, Status, Field, MarketSelect, useData, useRun, fmtDate, fmtDateTime, inputStyle, readFile } from '@/components/admin/ui';
+import Select from '@/components/Select';
 
 // Site content: blog, community events, past-market gallery, resources, sponsors, inquiries and subscribers (ADM-53 to ADM-59).
 export default function ContentPage() {
@@ -53,9 +54,9 @@ function Crud({ table, title, label, cols, fields }) {
             );
             if (kind === 'textarea') return <Field key={key} label={labelText}><textarea rows={4} required={required} style={inputStyle} value={value} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} /></Field>;
             if (kind.startsWith('select:')) return (
-              <Field key={key} label={labelText}><select style={inputStyle} value={value} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}>
+              <Field key={key} label={labelText}><Select style={inputStyle} value={value} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}>
                 {kind.slice(7).split(',').map((o) => <option key={o} value={o}>{o}</option>)}
-              </select></Field>
+              </Select></Field>
             );
             return <Field key={key} label={labelText}><input required={required} type={kind} style={inputStyle} value={value} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} /></Field>;
           })}

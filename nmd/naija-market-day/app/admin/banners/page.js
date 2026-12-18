@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { PageHead, Section, Table, Status, Field, Stat, useData, useRun, fmtDate, inputStyle, readFile } from '@/components/admin/ui';
+import Select from '@/components/Select';
 
 // Banner ads: upload, placement, frequency and dates, with slots per city (ADM-50 to ADM-52).
 function statusOf(b) {
@@ -47,12 +48,12 @@ export default function BannersPage() {
           <Field label="Advertiser name"><input style={inputStyle} value={draft.advertiser} onChange={(e) => setDraft({ ...draft, advertiser: e.target.value })} /></Field>
           <Field label="City" hint="Banners are placed by city."><input required style={inputStyle} value={draft.city} onChange={(e) => setDraft({ ...draft, city: e.target.value })} /></Field>
           <Field label="Where it shows">
-            <select style={inputStyle} value={draft.location} onChange={(e) => setDraft({ ...draft, location: e.target.value })}><option value="home">Home page</option><option value="blog">Blog</option></select>
+            <Select style={inputStyle} value={draft.location} onChange={(e) => setDraft({ ...draft, location: e.target.value })}><option value="home">Home page</option><option value="blog">Blog</option></Select>
           </Field>
           <Field label="Rotates every (seconds)"><input type="number" min="3" max="120" style={inputStyle} value={draft.frequency_seconds} onChange={(e) => setDraft({ ...draft, frequency_seconds: e.target.value })} /></Field>
           <Field label="Starts"><input required type="date" style={inputStyle} value={draft.starts_on} onChange={(e) => setDraft({ ...draft, starts_on: e.target.value })} /></Field>
           <Field label="Ends"><input required type="date" style={inputStyle} value={draft.ends_on} onChange={(e) => setDraft({ ...draft, ends_on: e.target.value })} /></Field>
-          <Field label="Turned on"><select style={inputStyle} value={draft.active ? '1' : '0'} onChange={(e) => setDraft({ ...draft, active: e.target.value === '1' })}><option value="1">Yes</option><option value="0">No</option></select></Field>
+          <Field label="Turned on"><Select style={inputStyle} value={draft.active ? '1' : '0'} onChange={(e) => setDraft({ ...draft, active: e.target.value === '1' })}><option value="1">Yes</option><option value="0">No</option></Select></Field>
           <div style={{ alignSelf: 'end' }}><button className="btn btn-ink" type="submit">{editing ? 'Save banner' : 'Add banner'}</button></div>
         </form>
       </Section>

@@ -5,6 +5,7 @@ import { api } from '../../lib/api';
 import { fmtDate, money } from '../../lib/format';
 import { badge } from '../Badge';
 import { useToast } from '../Toast';
+import Select from '@/components/Select';
 
 // Subscriptions per business (VEN-32). The first business gets a free starting period.
 export default function Marketplace() {
@@ -62,9 +63,9 @@ export default function Marketplace() {
                 !s.cancel_at_period_end && <button className="btn ghost small-btn" onClick={() => cancel(b)}>Cancel subscription</button>
               ) : (
                 <div className="row">
-                  <select value={plan} onChange={(e) => setPlan(e.target.value)}>
+                  <Select value={plan} onChange={(e) => setPlan(e.target.value)}>
                     {plans.map((p) => <option key={p.code} value={p.code}>{p.name}: {money(p.price_cents)} ({p.free_days} days free to start)</option>)}
-                  </select>
+                  </Select>
                   <button className="btn primary small-btn" onClick={() => subscribe(b)}>{s.status === 'lapsed' || s.status === 'cancelled' ? 'Renew' : 'Subscribe'}</button>
                 </div>
               )}

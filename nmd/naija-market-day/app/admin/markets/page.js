@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { PageHead, Section, Table, Status, useData, fmtDate, inputStyle } from '@/components/admin/ui';
+import Select from '@/components/Select';
 
 // Markets list with status and filters (ADM-06). Draft, Published, Closed and Past.
 export default function MarketsPage() {
@@ -17,12 +18,12 @@ export default function MarketsPage() {
       <PageHead title="Markets" text="Set up, publish and close markets. Past markets keep their applications, guests and reports."
         actions={<Link className="btn btn-ink" href="/admin/markets/new">New market</Link>} />
       <div style={{ display: 'flex', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
-        <select value={season} onChange={(e) => setSeason(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
+        <Select value={season} onChange={(e) => setSeason(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
           <option value="">All seasons</option>{seasons.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-        <select value={city} onChange={(e) => setCity(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
+        </Select>
+        <Select value={city} onChange={(e) => setCity(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
           <option value="">All cities</option>{cities.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
+        </Select>
       </div>
       <Table
         cols={[

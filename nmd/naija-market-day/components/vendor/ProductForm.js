@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { useToast } from '../Toast';
+import Select from '@/components/Select';
 
 const CATEGORIES = ['Clothing', 'Food', 'Jewellery', 'Crafts', 'Beauty'];
 
@@ -44,7 +45,7 @@ export default function ProductForm() {
       <form className="card stack" style={{ maxWidth: 760 }} onSubmit={(e) => { e.preventDefault(); save(e.currentTarget, false); }}>
         <div className="field"><label>Product name</label><input name="name" required placeholder="What are you selling?" /></div>
         <div className="grid grid-3">
-          <div className="field"><label>Category</label><select name="category">{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
+          <div className="field"><label>Category</label><Select name="category">{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</Select></div>
           <div className="field"><label>Price (CAD)</label><input name="price" type="number" min="0" step="0.01" required /></div>
           <div className="field"><label>Sale price (optional)</label><input name="sale" type="number" min="0" step="0.01" /></div>
         </div>

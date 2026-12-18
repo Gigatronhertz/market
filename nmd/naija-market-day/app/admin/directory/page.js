@@ -3,6 +3,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { PageHead, Section, Table, Status, MarketSelect, useData, useRun, inputStyle } from '@/components/admin/ui';
+import Select from '@/components/Select';
 
 const CATEGORY_OPTIONS = [['', 'Business details'], ['food', 'Food'], ['fashion', 'Fashion'], ['clothing', 'Clothing'], ['music', 'Music'], ['beauty', 'Beauty'], ['jewellery', 'Jewellery'], ['crafts', 'Crafts'], ['art', 'Art'], ['services', 'Services'], ['other', 'Other']];
 
@@ -63,7 +64,7 @@ function Directory() {
               <form onSubmit={saveEdit} style={{ display: 'grid', gap: 12, maxWidth: 520 }}>
                 <p className="muted small" style={{ margin: 0 }}>Changes show only in this market's directory. Leave the name blank to use the business name.</p>
                 <label>Name shown in the directory<input style={inputStyle} value={draft.name} maxLength={120} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
-                <label>Category<select style={inputStyle} value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>{CATEGORY_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+                <label>Category<Select style={inputStyle} value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>{CATEGORY_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></label>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button className="btn btn-ink" type="submit">Save entry</button>
                   <button className="btn ghost" type="button" onClick={() => setEditing(null)}>Cancel</button>

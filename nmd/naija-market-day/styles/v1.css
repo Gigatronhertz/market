@@ -401,3 +401,70 @@ a.dsx-step:hover{transform:translateY(-3px);border-color:var(--palm-600);border-
 .dsx-row .amt{text-align:right;font:700 14px/1 var(--font-mono)}
 @media (max-width:640px){.dsx-row{grid-template-columns:34px minmax(0,1fr) auto}.dsx-row .dsx-pill:first-of-type,.dsx-row .amt{display:none}}
 .ds-arrows button:disabled{opacity:.4;cursor:default;transform:none}
+
+/* ---------- form controls in the V1 design (WEB / portals): dropdowns, tick boxes, dates, files ---------- */
+/* Dropdown (components/Select.js): a white stamped field with a chevron, opening a rounded card of options. */
+.nmd-select{position:relative;display:block;width:100%;min-width:0;font-family:var(--font-body)}
+.nmd-select[style*="width: auto"],.dsx-hello-act .nmd-select,.row .nmd-select{display:inline-block;width:auto}
+.nmd-select-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 14px;
+  background:var(--white);color:var(--ink-900);border:2px solid var(--ink-200);border-radius:12px;font:600 14px/1.3 var(--font-body);cursor:pointer;
+  box-shadow:0 2px 0 var(--ink-100);transition:border-color .2s,box-shadow .2s,transform 200ms var(--bounce)}
+.nmd-select-btn:hover{border-color:var(--ink-300);transform:translateY(-1px)}
+.nmd-select-btn:focus-visible{outline:3px solid var(--turmeric-400);outline-offset:2px;border-color:var(--ink-900)}
+.nmd-select.is-open .nmd-select-btn{border-color:var(--ink-900);box-shadow:var(--shadow-stamp)}
+.nmd-select.is-disabled .nmd-select-btn{opacity:.55;cursor:not-allowed;transform:none}
+.nmd-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.nmd-select-value.is-placeholder{color:var(--ink-400)}
+.nmd-select-chev{flex:0 0 auto;color:var(--palm-600);transition:transform 240ms var(--bounce)}
+.nmd-select.is-open .nmd-select-chev{transform:rotate(180deg)}
+.nmd-select-native{position:absolute!important;left:12px!important;bottom:0!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none}
+.dsx-hello-act .nmd-select-btn{border-width:1px;border-color:var(--edge);border-radius:10px;min-width:150px}
+.nmd-select-menu{position:fixed;z-index:1000;margin:0;padding:6px;list-style:none;overflow:auto;box-sizing:border-box;max-width:min(440px,calc(100vw - 24px));
+  background:var(--white);color:var(--ink-900);border:1px solid var(--edge);border-radius:14px;box-shadow:var(--shadow-lift);font:500 14px/1.35 var(--font-body);
+  transform-origin:top center;animation:nmd-pop 220ms var(--bounce)}
+@keyframes nmd-pop{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.nmd-select-opt{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;min-height:40px;box-sizing:border-box}
+.nmd-select-opt.is-active{background:var(--palm-100);color:var(--palm-700)}
+.nmd-select-opt.is-on{font-weight:700;color:var(--palm-700)}
+.nmd-select-opt[aria-disabled]{opacity:.45;cursor:not-allowed}
+.nmd-select-tick{display:inline-flex;width:16px;flex:0 0 16px;color:var(--palm-600)}
+@media (prefers-reduced-motion:reduce){.nmd-select-menu{animation:none}.nmd-select-btn,.nmd-select-chev{transition:none}}
+
+/* Several choices: tick-box pills (replaces <select multiple>). */
+.nmd-multi{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:var(--white);border:2px solid var(--ink-200);border-radius:12px}
+label.nmd-multi-opt{display:inline-flex;align-items:center;gap:8px;margin:0;padding:7px 12px 7px 9px;border:1px solid var(--edge);border-radius:999px;background:var(--garri-50);font:600 13px/1.2 var(--font-body);color:var(--ink-900);cursor:pointer;transition:transform 200ms var(--bounce),background .2s}
+label.nmd-multi-opt:hover{transform:translateY(-2px)}
+label.nmd-multi-opt.is-on{background:var(--palm-100);border-color:var(--palm-200);color:var(--palm-700)}
+
+/* Tick boxes and radio buttons: palm green with a white tick, instead of the browser's. */
+input[type=checkbox],input[type=radio]{-webkit-appearance:none;appearance:none;flex:0 0 auto;display:inline-grid;place-content:center;margin:0;
+  width:20px!important;height:20px!important;min-height:0!important;padding:0!important;background:var(--white)!important;border:2px solid var(--ink-300)!important;border-radius:6px!important;
+  cursor:pointer;vertical-align:middle;box-shadow:0 1px 0 var(--ink-100)!important;transition:background .15s,border-color .15s,transform 200ms var(--bounce)}
+input[type=radio]{border-radius:50%!important}
+input[type=checkbox]::before{content:"";width:11px;height:11px;transform:scale(0);transition:transform 200ms var(--bounce);background:var(--white);
+  clip-path:polygon(14% 52%,0 66%,38% 100%,100% 22%,86% 8%,38% 70%)}
+input[type=radio]::before{content:"";width:8px;height:8px;border-radius:50%;transform:scale(0);transition:transform 200ms var(--bounce);background:var(--white)}
+input[type=checkbox]:checked,input[type=radio]:checked{background:var(--palm-600)!important;border-color:var(--palm-700)!important}
+input[type=checkbox]:checked::before,input[type=radio]:checked::before{transform:scale(1)}
+input[type=checkbox]:hover:not(:disabled),input[type=radio]:hover:not(:disabled){border-color:var(--palm-600)!important;transform:scale(1.06)}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:3px solid var(--turmeric-400);outline-offset:2px}
+input[type=checkbox]:disabled,input[type=radio]:disabled{opacity:.5;cursor:not-allowed}
+
+/* File pickers: the "Choose file" part becomes a small 3D button from the design. */
+input[type=file]{padding:8px!important;cursor:pointer;font:500 14px/1.3 var(--font-body);color:var(--ink-700)}
+input[type=file]::file-selector-button{margin-right:12px;padding:8px 14px;border:1px solid var(--palm-800);border-radius:10px;cursor:pointer;
+  background:linear-gradient(#447138,var(--palm-600));color:var(--white);font:700 13px/1 var(--font-body);box-shadow:inset 0 -3px 0 rgba(30,24,18,.12),0 2px 0 var(--palm-800);transition:transform 200ms var(--bounce)}
+input[type=file]::file-selector-button:hover{transform:translateY(-2px)}
+
+/* Dates and times: same field look, with the calendar icon tinted palm green. */
+input[type=date],input[type=time],input[type=datetime-local],input[type=month]{font:600 14px/1.3 var(--font-body);color:var(--ink-900);min-height:44px}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator,input[type=datetime-local]::-webkit-calendar-picker-indicator,input[type=month]::-webkit-calendar-picker-indicator{
+  cursor:pointer;padding:4px;border-radius:8px;opacity:.85;
+  filter:invert(27%) sepia(40%) saturate(900%) hue-rotate(60deg) brightness(90%)}
+input[type=date]::-webkit-calendar-picker-indicator:hover,input[type=time]::-webkit-calendar-picker-indicator:hover,input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{background-color:var(--palm-100);opacity:1}
+input[type=date],input[type=time],input[type=datetime-local],input[type=month]{color-scheme:light;accent-color:var(--palm-600)}
+
+/* Number boxes: no browser spin arrows (people type the amount). */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=range]{accent-color:var(--palm-600)}

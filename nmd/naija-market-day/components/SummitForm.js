@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { api } from '../lib/api';
 import { useToast } from './Toast';
+import Select from '@/components/Select';
 
 // Summit registrations and exhibitor requests go to the NMD team through the contact inbox.
 export default function SummitForm() {
@@ -32,7 +33,7 @@ export default function SummitForm() {
       {mode === 'vendor' ? (
         <div className="field"><label>Business name</label><input name="business" /></div>
       ) : (
-        <div className="field"><label>Tickets</label><select name="tickets"><option>1 ticket</option><option>2 tickets</option><option>3 tickets</option><option>4 tickets</option></select></div>
+        <div className="field"><label>Tickets</label><Select name="tickets"><option>1 ticket</option><option>2 tickets</option><option>3 tickets</option><option>4 tickets</option></Select></div>
       )}
       <button className="btn primary block" type="submit">{mode === 'vendor' ? 'Request an exhibitor package' : 'Register for free'}</button>
     </form>

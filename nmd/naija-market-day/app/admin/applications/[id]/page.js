@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { use, useState } from 'react';
 import { api } from '@/lib/api';
 import { PageHead, Section, Table, Status, Field, inputStyle, useData, useRun, fmtDate, fmtDateTime, money } from '@/components/admin/ui';
+import Select from '@/components/Select';
 
 // Application detail: everything the vendor submitted, and the admin actions (ADM-18 to ADM-23, ADM-25).
 export default function ApplicationDetail({ params }) {
@@ -111,10 +112,10 @@ export default function ApplicationDetail({ params }) {
 
         <Section title="Booth and payments">
           <Field label="Move to another booth" hint="The vendor sees the new booth and their QR shows the new number.">
-            <select style={inputStyle} value={boothId} onChange={(e) => setBoothId(e.target.value)}>
+            <Select style={inputStyle} value={boothId} onChange={(e) => setBoothId(e.target.value)}>
               <option value="">Choose a booth</option>
               {(booths.data || []).filter((b) => b.available || b.id === a.booth?.id).map((b) => <option key={b.id} value={b.id}>{b.number} · {b.tier} · {money(b.price_cents)}</option>)}
-            </select>
+            </Select>
           </Field>
           <button className="btn ghost" type="button" style={{ marginTop: 8 }} disabled={!boothId} onClick={() => run(() => api(`/admin/applications/${id}/move`, { method: 'POST', body: { booth_id: boothId } }), 'Vendor moved to the new booth.')}>Move vendor</button>
 

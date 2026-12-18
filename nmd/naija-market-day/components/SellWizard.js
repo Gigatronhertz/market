@@ -5,6 +5,7 @@ import { money, fmtDate } from '../lib/format';
 import { useToast } from './Toast';
 import FloorPlan from './FloorPlan';
 import PhotoConsent from './PhotoConsent';
+import Select from '@/components/Select';
 
 const STEPS = ['Business details', 'Regulatory documents', 'Booth and payments', 'Review and submit'];
 const TOKEN_KEY = 'nmd-apply-token';
@@ -169,15 +170,15 @@ function StepBusiness({ markets, categories, presetMarket, presetEmail, me, busy
       <h2 style={{ marginBottom: 16 }}>Tell us about your business</h2>
       <div className="grid grid-2">
         <div className="field"><label>Market you want to trade at</label>
-          <select name="market_id" value={market} onChange={(e) => setMarket(e.target.value)} required>
+          <Select name="market_id" value={market} onChange={(e) => setMarket(e.target.value)} required>
             {markets.length ? markets.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.city}, {fmtDate(m.date)})</option>) : <option value="">No markets are open yet</option>}
-          </select></div>
+          </Select></div>
         <div className="field"><label>Your email</label><input name="email" type="email" required defaultValue={email} readOnly={!!me} /></div>
         <div className="field"><label>Your name</label><input name="contact_person" required /></div>
         <div className="field"><label>Phone</label><input name="phone" type="tel" required /></div>
         <div className="field"><label>Business name</label><input name="business" required /></div>
         <div className="field"><label>What your business sells</label>
-          <select name="business_category">{BUSINESS_CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
+          <Select name="business_category">{BUSINESS_CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></div>
         <div className="field"><label>City</label><input name="city" required /></div>
         <div className="field"><label>Instagram</label><input name="instagram" placeholder="@yourshop" /></div>
       </div>
@@ -230,10 +231,10 @@ function StepBooth({ busy, booths, boothType, boothLabel, terms, floorPlanUrl, o
     <form onSubmit={(e) => { e.preventDefault(); onSubmit(sel, e.currentTarget.accepted.checked, photo); }}>
       <h2 style={{ marginBottom: 16 }}>Booth and payment</h2>
       <div className="field"><label>Booth</label>
-        <select value={sel} onChange={(e) => setSel(e.target.value)} required>
+        <Select value={sel} onChange={(e) => setSel(e.target.value)} required>
           <option value="">Choose a booth</option>
           {free.map((b) => <option key={b.id} value={b.id}>Booth {b.number} · {b.tier} · {money(b.price_cents)}</option>)}
-        </select>
+        </Select>
       </div>
       {free.length === 0 && <p className="muted">No {boothLabel || ''} booths are free right now. Go back and choose another category.</p>}
       {chosen && <p>Booth fee: <strong>{money(chosen.price_cents)}</strong></p>}

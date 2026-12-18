@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { PageHead, Section, Table, Status, Field, MarketSelect, useData, useRun, fmtDateTime, inputStyle } from '@/components/admin/ui';
+import Select from '@/components/Select';
 
 // Messaging: templates for guests and vendors, bulk email to a group, outbox, and reminders (ADM-45 to ADM-49).
 export default function MessagingPage() {
@@ -58,12 +59,12 @@ function Templates() {
               <Field label="Message"><textarea rows={9} style={inputStyle} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} /></Field>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
                 <Field label="When it sends">
-                  <select style={inputStyle} value={draft.trigger_type} onChange={(e) => setDraft({ ...draft, trigger_type: e.target.value })}>
+                  <Select style={inputStyle} value={draft.trigger_type} onChange={(e) => setDraft({ ...draft, trigger_type: e.target.value })}>
                     <option value="action">On an action</option><option value="before_market">Before the market</option><option value="after_market">After the market</option><option value="manual">Manually</option>
-                  </select>
+                  </Select>
                 </Field>
                 <Field label="Days before or after"><input type="number" style={inputStyle} value={draft.offset_days} onChange={(e) => setDraft({ ...draft, offset_days: e.target.value })} /></Field>
-                <Field label="Turned on"><select style={inputStyle} value={draft.active ? '1' : '0'} onChange={(e) => setDraft({ ...draft, active: e.target.value === '1' ? 1 : 0 })}><option value="1">Yes</option><option value="0">No</option></select></Field>
+                <Field label="Turned on"><Select style={inputStyle} value={draft.active ? '1' : '0'} onChange={(e) => setDraft({ ...draft, active: e.target.value === '1' ? 1 : 0 })}><option value="1">Yes</option><option value="0">No</option></Select></Field>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button className="btn btn-ink" type="submit">Save message</button>
@@ -106,12 +107,12 @@ function Bulk() {
       <div style={{ display: 'grid', gap: 14 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
           <Field label="Who gets it">
-            <select style={inputStyle} value={v.group} onChange={(e) => { setV({ ...v, group: e.target.value }); setPreview(null); }}>
+            <Select style={inputStyle} value={v.group} onChange={(e) => { setV({ ...v, group: e.target.value }); setPreview(null); }}>
               <option value="vendors">Vendors of a market</option>
               <option value="guests">Guests of a market</option>
               <option value="no_shows">No-show vendors of a market</option>
               <option value="subscribers">Newsletter subscribers</option>
-            </select>
+            </Select>
           </Field>
           {needsMarket && <Field label="Market"><MarketSelect value={v.market_id} onChange={(x) => { setV({ ...v, market_id: x }); setPreview(null); }} markets={markets.data} /></Field>}
         </div>

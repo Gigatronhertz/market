@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { money } from '../lib/format';
+import Select from '@/components/Select';
 
 const CHIPS = ['All', 'Clothing', 'Crafts', 'Food', 'Jewellery', 'Beauty'];
 const CITIES = ['All cities', 'Brampton', 'Edmonton', 'Winnipeg'];
@@ -49,7 +50,7 @@ export default function MarketSquare({ initialQuery = '' }) {
       <div className="grid market-square-grid">
         <aside className="card" aria-label="Filters">
           <h3>Filters</h3>
-          <div className="field"><label htmlFor="city">City</label><select id="city" value={city} onChange={(e) => setCity(e.target.value)}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></div>
+          <div className="field"><label htmlFor="city">City</label><Select id="city" value={city} onChange={(e) => setCity(e.target.value)}>{CITIES.map((c) => <option key={c}>{c}</option>)}</Select></div>
           <label className="inline" style={{ marginBottom: 8 }}><input type="checkbox" checked={fresh} onChange={(e) => setFresh(e.target.checked)} /> New this week</label>
           <label className="inline" style={{ marginBottom: 16 }}><input type="checkbox" checked={upcoming} onChange={(e) => setUpcoming(e.target.checked)} /> Vendors at the next market</label>
           <div className="small muted" style={{ marginBottom: 6 }}>Price (CAD)</div>

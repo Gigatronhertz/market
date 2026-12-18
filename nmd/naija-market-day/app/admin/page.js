@@ -6,6 +6,7 @@ import { MarketSelect, money, fmtDateTime, useData } from '@/components/admin/ui
 import { Sparkline, AreaChart, Donut, HBars } from '@/components/admin/Charts';
 import OrdersTable from '@/components/admin/OrdersTable';
 import { Hello, Kpi, Ring, Card, Setup, QuickActions, Feed, GroupBars, Pill } from '@/components/dash/Dash';
+import Select from '@/components/Select';
 
 // Admin home in the V1 design: greeting band with filters, headline number cards, the season setup as tiles,
 // charts, quick actions, activity feed and attendance bars. Tables only where a list needs one (applications).
@@ -88,12 +89,12 @@ export default function AdminHome() {
   return (
     <div className="zk dsx">
       <Hello kicker="Admin" title={greet} sub="How your markets, vendors and guests are doing.">
-        <select aria-label="Date range" value={range} onChange={(e) => setRange(Number(e.target.value))}>
+        <Select aria-label="Date range" value={range} onChange={(e) => setRange(Number(e.target.value))}>
           {RANGES.map((r, i) => <option key={r.label} value={i}>{r.label}</option>)}
-        </select>
-        <select aria-label="City" value={city} onChange={(e) => setCity(e.target.value)}>
+        </Select>
+        <Select aria-label="City" value={city} onChange={(e) => setCity(e.target.value)}>
           <option value="">All cities</option>{cities.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
+        </Select>
         <MarketSelect value={marketId} onChange={setMarketId} markets={markets.data} allowAll />
         <a className="btn btn-sm" href={'/api/admin/dashboard.csv' + (query ? '?' + query : '')}>Export</a>
         <Link className="btn btn-ink btn-sm" href="/admin/markets/new">Create market</Link>

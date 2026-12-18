@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { api } from '../lib/api';
 import { useToast } from './Toast';
+import Select from '@/components/Select';
 
 const TOPICS = ['General question', 'Vendor registration', 'Booth or payment', 'Advertising', 'Media and press'];
 
@@ -26,7 +27,7 @@ export default function ContactForm({ topic = '' }) {
           <>
             <div className="field"><label>Name</label><input name="name" required placeholder="Your name" /></div>
             <div className="field"><label>Email</label><input name="email" type="email" required placeholder="you@example.com" /></div>
-            <div className="field"><label>Topic</label><select name="topic" defaultValue={preset}>{TOPICS.map((t) => <option key={t}>{t}</option>)}</select></div>
+            <div className="field"><label>Topic</label><Select name="topic" defaultValue={preset}>{TOPICS.map((t) => <option key={t}>{t}</option>)}</Select></div>
             <div className="field"><label>Message</label><textarea name="message" rows={5} required /></div>
             <button className="btn primary" type="submit">Send message</button>
           </>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 import { PageHead, Section, Table, Status, MarketSelect, useData, fmtDate, inputStyle } from '@/components/admin/ui';
+import Select from '@/components/Select';
 
 // Applications list with filters (ADM-16). Paid applications waiting for review are easy to find with the status filter.
 function List() {
@@ -22,18 +23,18 @@ function List() {
       <PageHead title="Applications" text="Every vendor application across markets. Open one to review, approve, ask for more information or decline." />
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
         <MarketSelect value={market} onChange={setMarket} markets={markets.data} allowAll />
-        <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
+        <Select value={status} onChange={(e) => setStatus(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
           <option value="">All statuses</option>
           {['submitted', 'under_review', 'more_info', 'approved', 'waitlisted', 'declined', 'draft'].map((s) => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
-        </select>
-        <select value={category} onChange={(e) => setCategory(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
+        </Select>
+        <Select value={category} onChange={(e) => setCategory(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
           <option value="">All categories</option>{categories.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <select value={photo} onChange={(e) => setPhoto(e.target.value)} style={{ ...inputStyle, width: 'auto' }} aria-label="Booth photo permission">
+        </Select>
+        <Select value={photo} onChange={(e) => setPhoto(e.target.value)} style={{ ...inputStyle, width: 'auto' }} aria-label="Booth photo permission">
           <option value="">Any photo choice</option>
           <option value="yes">Allows booth photos</option>
           <option value="no">Says no to photos</option>
-        </select>
+        </Select>
         <Link className="btn ghost" href="/admin/applications/unfinished">Unfinished applications</Link>
       </div>
       <Table

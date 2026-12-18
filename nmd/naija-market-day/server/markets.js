@@ -61,7 +61,7 @@ function getMarketRow(id) {
 function publicMarkets({ city, season, past } = {}) {
   const rows = db.all("SELECT * FROM markets WHERE status != 'draft' ORDER BY date ASC, id ASC");
   return rows
-    .map(marketView)
+    .map((row) => ({ ...marketView(row), applications_open: applicationsOpen(row) }))
     .filter((m) => (city ? m.city.toLowerCase() === String(city).toLowerCase() : true))
     .filter((m) => (season ? m.season === season : true))
     .filter((m) => (past ? m.effective_status === 'past' : m.effective_status === 'published' || m.effective_status === 'closed'));

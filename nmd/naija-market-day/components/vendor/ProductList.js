@@ -4,42 +4,53 @@ import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { money } from '../../lib/format';
 import { useToast } from '../Toast';
+import { Hello, Kpi, Card, Pill, Trouble } from '../dash/Dash';
 
 export default function ProductList() {
   const toast = useToast();
   const [rows, setRows] = useState(null);
-  const load = () => api('/vendor/listings').then(setRows).catch((e) => toast(e.message, true));
+  const [error, setError] = useState('');
+  const load = () => api('/vendor/listings').then((r) => { setRows(r); setError(''); }).catch((e) => { setError(e.message); setRows((old) => old || []); });
   useEffect(() => { load(); }, []);
   async function remove(id, name) {
     if (!window.confirm(`Delete "${name}"?`)) return;
     try { await api('/vendor/listings/' + id, { method: 'DELETE' }); toast('Deleted'); load(); } catch (e) { toast(e.message, true); }
   }
+  const live = (rows || []).filter((l) => !l.hidden && l.subscription_active).length;
+  const views = (rows || []).reduce((s, l) => s + (l.views || 0), 0);
   return (
-    <>
-      <div className="pagehead">
-        <div><h1>Products</h1><p>Live products appear in Online Stores while your business has a Marketplace subscription.</p></div>
-        <Link className="btn primary" href="/vendor/products/new">Add product</Link>
-      </div>
-      {!rows ? <p className="muted">Loading...</p> : rows.length ? (
-        <section className="card">
-          <div className="table-wrap">
-            <table>
-              <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Status</th><th>Views</th><th></th></tr></thead>
-              <tbody>
-                {rows.map((l) => (
-                  <tr key={l.id}>
-                    <td>{l.name}</td><td className="muted">{l.category || ''}</td>
-                    <td>{l.sale_price_cents ? <><s className="muted">{money(l.price_cents)}</s> {money(l.sale_price_cents)}</> : money(l.price_cents)}</td>
-                    <td><span className={'badge ' + (l.hidden ? '' : l.subscription_active ? 'ok' : 'bad')}>{l.hidden ? 'Draft' : l.subscription_active ? 'Live' : 'Offline'}</span></td>
-                    <td>{l.views || 0}</td>
-                    <td><button className="btn ghost small-btn" onClick={() => remove(l.id, l.name)}>Delete</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+    <div className="zk dsx">
+      <Hello kicker="Products" title="Your products" sub="Live products appear in Online Stores while the business has a Marketplace subscription.">
+        <Link className="btn btn-ink btn-sm" href="/vendor/products/new">Add product</Link>
+      </Hello>
+      {error && <Trouble message={error} onRetry={load} />}
+      {rows && rows.length > 0 && (
+        <div className="dsx-kpis">
+          <Kpi icon="bag" tone="palm" label="Products" value={rows.length} sub="All businesses" />
+          <Kpi icon="check" tone="turmeric" label="Live now" value={live} sub="Showing in Online Stores" href="/vendor/marketplace" />
+          <Kpi icon="users" tone="adire" label="Views" value={views} sub="All products" />
+        </div>
+      )}
+      <Card title="All products">
+        {!rows ? <p className="muted" style={{ margin: 0 }}>Loading...</p> : rows.length ? (
+          <div className="dsx-products">
+            {rows.map((l) => (
+              <div key={l.id} className="ds-card ds-product">
+                <div className="img" style={Array.isArray(l.photos) && l.photos[0] ? { backgroundImage: `url(${JSON.stringify(l.photos[0])})` } : undefined} />
+                <div className="b">
+                  <span className="n">{l.name}</span>
+                  <span className="v">{l.category || 'No category'} · {l.views || 0} views</span>
+                  <div className="f">
+                    <span className="ds-date" style={{ fontSize: 13 }}>{l.sale_price_cents ? money(l.sale_price_cents) : money(l.price_cents)}</span>
+                    <Pill tone={l.hidden ? 'ink' : l.subscription_active ? 'palm' : 'turmeric'}>{l.hidden ? 'Draft' : l.subscription_active ? 'Live' : 'Offline'}</Pill>
+                  </div>
+                  <button className="btn ghost small-btn" type="button" onClick={() => remove(l.id, l.name)} style={{ marginTop: 8 }}>Delete</button>
+                </div>
+              </div>
+            ))}
           </div>
-        </section>
-      ) : <div className="card empty-state">No products yet.</div>}
-    </>
+        ) : <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}><p className="muted" style={{ margin: 0 }}>No products yet.</p><Link className="btn btn-ink btn-sm" href="/vendor/products/new">Add your first product</Link></div>}
+      </Card>
+    </div>
   );
 }

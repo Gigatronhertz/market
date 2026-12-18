@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import DesktopNote from './vendor/DesktopNote';
 
 // Vendor sidebar, with the labels from vendor-dashboard.html. Signed-out visitors go to the vendor sign-in.
+// Every link stays inside /vendor: vendors find, view and book markets, reply to chats and read resources here.
 export default function VendorShell({ children }) {
   const path = usePathname();
   const router = useRouter();
@@ -40,9 +41,9 @@ export default function VendorShell({ children }) {
     [
       ['/vendor', 'Overview'],
       ['/vendor/products', 'Products'],
-      ['/vendor/messages', 'Chats and orders', unreadChats],
-      ['/vendor/events', 'Events'],
+      ['/vendor/markets', 'Find markets'],
       ['/vendor/booth', 'Booth and payments'],
+      ['/vendor/messages', 'Chats and orders', unreadChats],
       ['/vendor/qr', 'QR check-in'],
     ],
     [
@@ -51,7 +52,7 @@ export default function VendorShell({ children }) {
       ['/vendor/notifications', 'Notifications', unreadBell],
       ['/vendor/receipts', 'Receipts'],
       ['/vendor/applications', 'Applications'],
-      ['/resources', 'Resources'],
+      ['/vendor/resources', 'Resources'],
     ],
   ];
   const isOn = (href) => (href === '/vendor' ? path === '/vendor' : path?.startsWith(href));
@@ -61,7 +62,7 @@ export default function VendorShell({ children }) {
   return (
     <div className="shell dk ref">
       <nav className="side" aria-label="Vendor sections">
-        <Link className="brand" href="/"><span className="logo-mark">N</span>NMD Vendor</Link>
+        <Link className="brand" href="/vendor"><span className="logo-mark">N</span>NMD Vendor</Link>
         {groups.map((items, gi) => (
           <div key={gi}>
             {gi === 1 && <div className="sect">Account</div>}

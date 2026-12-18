@@ -64,7 +64,7 @@ export default function VendorOverview() {
       )}
 
       <div className="dsx-grid2">
-        <Card title="Your next market" tone="palm" action={d?.next_market ? <Link href="/vendor/booth" style={{ color: 'var(--turmeric-400)' }}>Booth</Link> : null}>
+        <Card title="Your next market" tone="palm" action={d?.next_market ? <Link href={`/vendor/markets/${d.next_market.id}`} style={{ color: 'var(--turmeric-400)' }}>View market</Link> : null}>
           {d?.next_market ? (
             <div className="dsx-qr">
               {qr ? <img src={qr} alt="Your vendor QR code" /> : null}
@@ -73,13 +73,13 @@ export default function VendorOverview() {
                 <b style={{ font: '800 26px/1.05 var(--font-display)', color: 'var(--white)' }}>{d.next_market.name}</b>
                 <span style={{ color: 'var(--palm-100)' }}>{d.next_market.city} · Booth <strong style={{ color: 'var(--white)' }}>{d.next_market.booth || 'to be confirmed'}</strong></span>
                 <span style={{ color: 'var(--palm-200)', fontSize: 13 }}>Show the QR code to NMD staff when you arrive.</span>
-                <div style={{ marginTop: 6 }}><Link className="btn btn-gold btn-sm" href="/vendor/booth">Pay booth fee</Link></div>
+                <div style={{ marginTop: 6 }}><Link className="btn btn-gold btn-sm" href={`/vendor/applications/${d.next_market.application_id}`}>Open application</Link></div>
               </div>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
               <p style={{ margin: 0 }}>No approved upcoming market yet. Your booth, QR code and payment show here once you are approved.</p>
-              <Link className="btn btn-gold btn-sm" href="/markets">Apply to a market</Link>
+              <Link className="btn btn-gold btn-sm" href="/vendor/markets">Find a market</Link>
             </div>
           )}
         </Card>
@@ -92,7 +92,7 @@ export default function VendorOverview() {
 
       <Card title="Quick actions">
         <QuickActions items={[
-          { label: 'Apply to a market', href: '/markets', icon: 'calendar', tone: 'palm' },
+          { label: 'Find a market', href: '/vendor/markets', icon: 'calendar', tone: 'palm' },
           { label: 'Add a product', href: '/vendor/products/new', icon: 'plus', tone: 'turmeric' },
           { label: 'Messages', href: '/vendor/messages', icon: 'chat', tone: 'kola' },
           { label: 'My businesses', href: '/vendor/businesses', icon: 'store', tone: 'adire' },

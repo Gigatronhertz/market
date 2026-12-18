@@ -226,7 +226,7 @@ router.post('/apply/:id/documents', auth.loadUser, wrap(async (req, res) => {
 }));
 router.post('/apply/:id/pay', auth.loadUser, wrap(async (req, res) => {
   const app = apps.loadApp(withTokenUser(req));
-  const result = await apps.pay(app, req.user ? req.user.email : 'vendor');
+  const result = await apps.pay(app, req.user ? req.user.email : 'vendor', { from: (req.body || {}).from === 'vendor' ? 'vendor' : undefined });
   res.json(result);
 }));
 // Stripe returns here with session_id after checkout (GEN-01). Simulated payments never reach this route.

@@ -312,6 +312,27 @@ test('full platform flow', async () => {
   r = await call('GET', '/buyer/chats', { as: 'buyer' });
   assert.equal(r.body[0].status, 'Vendor replied');
 
+  // ---------- booking a booth from inside the vendor dashboard ----------
+  // The signed-in vendor picks a saved business and pays; Stripe would send them back to /vendor, not /sell.
+  r = await call('POST', '/apply/start', { as: 'ama', body: { market_id: mid } });
+  expectOk(r, 'dashboard booking start');
+  const dashApp = r.body.application.id;
+  r = await call('PUT', '/apply/' + dashApp, { as: 'ama', body: { business_id: bizId, complete_step: 'details' } });
+  expectOk(r, 'dashboard booking business');
+  r = await call('PUT', '/apply/' + dashApp, { as: 'ama', body: { category: 'standard', answers: { what_you_sell: 'Ankara bags' }, complete_step: 'category' } });
+  expectOk(r, 'dashboard booking category');
+  r = await call('GET', '/apply/' + dashApp + '/booths', { as: 'ama' });
+  const freeStd = r.body.find((b) => b.type === 'standard' && b.status === 'available');
+  assert.ok(freeStd, 'a standard booth is free');
+  r = await call('POST', '/apply/' + dashApp + '/booth', { as: 'ama', body: { booth_id: freeStd.id } });
+  expectOk(r, 'dashboard booking hold');
+  r = await call('POST', '/apply/' + dashApp + '/terms', { as: 'ama', body: { accepted: true, photo_consent: false } });
+  expectOk(r, 'dashboard booking terms');
+  r = await call('POST', '/apply/' + dashApp + '/pay', { as: 'ama', body: { from: 'vendor' } });
+  expectOk(r, 'dashboard booking pay');
+  r = await call('GET', '/vendor/applications', { as: 'ama' });
+  assert.equal(r.body.find((a) => a.id === dashApp).payment_status, 'paid', 'dashboard booking paid');
+
   // ---------- admin: dashboard, report, scheduler (ADM-01, ADM-60) ----------
   r = await call('GET', '/admin/dashboard?market_id=' + mid, { as: 'admin' });
   expectOk(r, 'dashboard');

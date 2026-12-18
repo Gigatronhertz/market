@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { useToast } from '../Toast';
 import Select from '@/components/Select';
+import { Hello, Card, Pill } from '../dash/Dash';
 
 const EMPTY = { name: '', category: '', contact_person: '', phone: '', email: '', city: '', website: '', description: '', instagram: '' };
 const CATEGORIES = [['', 'Choose'], ['food', 'Food'], ['fashion', 'Fashion'], ['clothing', 'Clothing'], ['music', 'Music'], ['beauty', 'Beauty'], ['jewellery', 'Jewellery'], ['crafts', 'Crafts'], ['art', 'Art'], ['services', 'Services'], ['other', 'Other']];
@@ -40,18 +41,17 @@ export default function Businesses() {
 
   if (!rows) return <p className="muted">Loading...</p>;
   return (
-    <>
-      <div className="pagehead">
-        <div><h1>My businesses</h1><p>Saved details fill in new applications and appear in each market directory.</p></div>
-        <button className="btn primary" onClick={() => setForm({ ...EMPTY })}>Add a business</button>
-      </div>
-      {rows.length === 0 ? <div className="card empty-state">No businesses saved yet.</div> : (
-        <div className="grid grid-cards">
-          {rows.map((b) => (
-            <div key={b.id} className="card stack">
-              <h3>{b.name}</h3>
+    <div className="zk dsx">
+      <Hello kicker="My businesses" title="Your businesses" sub="Saved details fill in new bookings and appear in each market directory.">
+        <button className="btn btn-ink btn-sm" onClick={() => setForm({ ...EMPTY })}>Add a business</button>
+      </Hello>
+      {rows.length === 0 ? <Card><p className="muted" style={{ margin: 0 }}>No businesses saved yet.</p></Card> : (
+        <div className="dsx-grid3">
+          {rows.map((b, i) => (
+            <div key={b.id} className="dsx-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><span className={'dsx-bub t' + (i % 4)}>{(b.name || 'B').slice(0, 1).toUpperCase()}</span><h3 style={{ margin: 0, font: '800 20px/1.1 var(--font-display)' }}>{b.name}</h3></div>
               <div className="small muted">{CATEGORIES.find((c) => c[0] === b.category)?.[1] || 'No category'}</div>
-              <div className="small">{b.subscription?.active ? 'Marketplace: ' + (b.subscription.status === 'trial' ? 'free period' : 'active') : 'Marketplace: not subscribed'}</div>
+              <div><Pill tone={b.subscription?.active ? 'palm' : 'ink'}>{b.subscription?.active ? 'Marketplace: ' + (b.subscription.status === 'trial' ? 'free period' : 'active') : 'Marketplace: not subscribed'}</Pill></div>
               <div className="row">
                 <button className="btn ghost small-btn" onClick={() => setForm({ ...EMPTY, ...b, instagram: b.socials?.instagram || '' })}>Edit</button>
                 <button className="btn ghost small-btn" onClick={() => setCert(b)}>Add certificate</button>
@@ -94,6 +94,6 @@ export default function Businesses() {
           </form>
         </div>
       )}
-    </>
+    </div>
   );
 }

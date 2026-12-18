@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { useToast } from '../Toast';
 import Select from '@/components/Select';
+import { Hello } from '../dash/Dash';
 
 const CATEGORIES = ['Clothing', 'Food', 'Jewellery', 'Crafts', 'Beauty'];
 
@@ -40,9 +41,10 @@ export default function ProductForm() {
   }
 
   return (
-    <>
-      <div className="pagehead"><div><h1>Add a product</h1><p>Choose a category, set a price and add up to four photos.</p></div></div>
-      <form className="card stack" style={{ maxWidth: 760 }} onSubmit={(e) => { e.preventDefault(); save(e.currentTarget, false); }}>
+    <div className="zk dsx">
+      <p style={{ margin: 0 }}><Link href="/vendor/products">← Products</Link></p>
+      <Hello kicker="Products" title="Add a product" sub="Choose a category, set a price and add up to four photos." />
+      <form className="dsx-card stack" style={{ maxWidth: 760 }} onSubmit={(e) => { e.preventDefault(); save(e.currentTarget, false); }}>
         <div className="field"><label>Product name</label><input name="name" required placeholder="What are you selling?" /></div>
         <div className="grid grid-3">
           <div className="field"><label>Category</label><Select name="category">{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</Select></div>
@@ -62,6 +64,6 @@ export default function ProductForm() {
           <button className="btn primary" type="submit" disabled={busy}>Submit</button>
         </div>
       </form>
-    </>
+    </div>
   );
 }

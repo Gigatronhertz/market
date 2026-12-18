@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { fmtDate, money } from '../../lib/format';
-import { badge } from '../Badge';
 import { useToast } from '../Toast';
 import Select from '@/components/Select';
+import { Hello, Card, Pill } from '../dash/Dash';
 
 // Subscriptions per business (VEN-32). The first business gets a free starting period.
 export default function Marketplace() {
@@ -47,15 +47,17 @@ export default function Marketplace() {
 
   if (!businesses) return <p className="muted">Loading...</p>;
   return (
-    <>
-      <div className="pagehead"><div><h1>Marketplace</h1><p>Sell products online. Each business subscribes separately.</p></div><Link className="btn ghost" href="/vendor/products">Products</Link></div>
-      {businesses.length === 0 && <div className="card empty-state">Add a business first, under My businesses.</div>}
-      <div className="grid grid-2" style={{ alignItems: 'start' }}>
+    <div className="zk dsx">
+      <Hello kicker="Marketplace" title="Sell online" sub="Each business subscribes separately. Your directory listing does not need a subscription.">
+        <Link className="btn btn-ink btn-sm" href="/vendor/products">Products</Link>
+      </Hello>
+      {businesses.length === 0 && <Card><p className="muted" style={{ margin: 0 }}>Add a business first, under <Link href="/vendor/businesses">My businesses</Link>.</p></Card>}
+      <div className="dsx-grid3">
         {businesses.map((b) => {
           const s = b.subscription;
           return (
-            <section key={b.id} className="card stack">
-              <div className="spread"><h3>{b.name}</h3>{badge(s.active ? s.status : 'none')}</div>
+            <section key={b.id} className={'dsx-card' + (s.active ? ' dsx-cream' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="spread"><h3 style={{ margin: 0, font: '800 20px/1.1 var(--font-display)' }}>{b.name}</h3><Pill tone={s.active ? 'palm' : s.status === 'lapsed' ? 'pepper' : 'ink'}>{s.active ? (s.status === 'trial' ? 'Free period' : 'Active') : s.status === 'lapsed' ? 'Lapsed' : s.status === 'cancelled' ? 'Cancelled' : 'Not subscribed'}</Pill></div>
               {s.active ? (
                 <p className="small">{s.status === 'trial' ? 'Free period ends ' : 'Renews '}{fmtDate(s.renews_at)}{s.cancel_at_period_end ? ' · Cancelled: listings go offline then' : ''}</p>
               ) : <p className="small muted">Subscribe to sell on Marketplace. Your directory listing does not need a subscription.</p>}
@@ -73,6 +75,6 @@ export default function Marketplace() {
           );
         })}
       </div>
-    </>
+    </div>
   );
 }

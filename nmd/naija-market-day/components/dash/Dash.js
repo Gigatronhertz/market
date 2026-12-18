@@ -174,3 +174,37 @@ export function GroupBars({ rows, keys }) {
 export function Pill({ tone = 'palm', children }) {
   return <span className={'dsx-pill ' + tone}>{children}</span>;
 }
+
+// Status as a coloured pill (applications, payments, attendance).
+const STATUS_PILLS = {
+  approved: ['Approved', 'palm'], paid: ['Paid', 'palm'], checked_in: ['Checked in', 'palm'], published: ['Open', 'palm'], offered: ['Booth offered', 'palm'],
+  under_review: ['Under review', 'turmeric'], more_info: ['Needs your reply', 'turmeric'], submitted: ['Submitted', 'turmeric'], waitlisted: ['Waitlisted', 'turmeric'], pending: ['Pending', 'turmeric'],
+  draft: ['Not finished', 'ink'], unpaid: ['Unpaid', 'ink'], not_arrived: ['Not arrived', 'ink'], closed: ['Closed', 'ink'], past: ['Past', 'ink'],
+  declined: ['Declined', 'pepper'], failed: ['Payment failed', 'pepper'], refunded: ['Refunded', 'pepper'],
+};
+export function StatusPill({ status, label }) {
+  const [text, tone] = STATUS_PILLS[status] || [String(status || '').replace(/_/g, ' '), 'ink'];
+  return <Pill tone={tone}>{label || text}</Pill>;
+}
+
+// Shown in place of a screen's data when the server cannot be reached, with a way to try again.
+export function Trouble({ message, onRetry }) {
+  return (
+    <section className="dsx-card dsx-trouble" role="alert">
+      <span className="dsx-chip pepper"><Ico name="bell" /></span>
+      <div>
+        <b>We could not load this right now.</b>
+        <span>{message && !/^Something went wrong/.test(message) ? message : 'The server did not answer. Your information is safe. Try again in a moment.'}</span>
+      </div>
+      {onRetry && <button type="button" className="btn btn-ink btn-sm" onClick={onRetry}>Try again</button>}
+    </section>
+  );
+}
+
+// Date stamp used on market cards: month over day.
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+export function DateStamp({ date }) {
+  const d = new Date(String(date || '') + 'T12:00:00');
+  if (Number.isNaN(d.getTime())) return null;
+  return <span className="dsx-stamp"><i>{MONTHS[d.getMonth()]}</i><b>{d.getDate()}</b></span>;
+}

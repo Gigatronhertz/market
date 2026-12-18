@@ -320,7 +320,7 @@ function acceptTerms(app, photoConsent) {
   return db.get('SELECT * FROM applications WHERE id = ?', app.id);
 }
 
-async function pay(app, actorLabel = 'vendor') {
+async function pay(app, actorLabel = 'vendor', { from } = {}) {
   const fresh = db.get('SELECT * FROM applications WHERE id = ?', app.id);
   if (fresh.payment_status === 'paid') throw new HttpError(409, 'This application is already paid.');
   if (!fresh.booth_id) throw new HttpError(400, 'Choose a booth first.');
@@ -341,8 +341,9 @@ async function pay(app, actorLabel = 'vendor') {
     ref: fresh.id,
     description: `${m.name}: booth ${booth.number} (${booth.tier})`,
     amount_cents: booth.price_cents,
-    successPath: `/sell?application=${fresh.id}&paid=1`,
-    cancelPath: '/sell?cancelled=1',
+    // Vendors booking from their dashboard come back to the same booking screen, not the public site.
+    successPath: from === 'vendor' ? `/vendor/markets/${fresh.market_id}/book?application=${fresh.id}&paid=1` : `/sell?application=${fresh.id}&paid=1`,
+    cancelPath: from === 'vendor' ? `/vendor/markets/${fresh.market_id}/book?application=${fresh.id}&cancelled=1` : '/sell?cancelled=1',
   });
   if (result.status === 'failed') {
     recordPayment(fresh.id, 'booth_fee', booth.price_cents, 'failed', result.provider, null, actorLabel, 'Payment declined');

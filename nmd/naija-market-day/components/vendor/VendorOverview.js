@@ -8,7 +8,7 @@ import { Donut } from '../admin/Charts';
 
 // Vendor overview in the same light settings-style layout as the admin home (.zk).
 // Numbers come from /vendor/dashboard and /vendor/listings.
-const STATUS_COLOURS = { under_review: '#919eab', more_info: '#2a7fb8', approved: '#212b36', declined: '#c0392b', submitted: '#637381', waitlisted: '#454f5b', draft: '#c4cdd5', offered: '#5b8fb9' };
+const STATUS_COLOURS = { under_review: '#8A948F', more_info: '#0F6B4A', approved: '#0E1210', declined: '#c0392b', submitted: '#6A736F', waitlisted: '#8EE0B0', draft: '#D5DBD8', offered: '#0B2E22' };
 
 function Row({ icon, bg, title, sub, right, action }) {
   return (
@@ -52,7 +52,7 @@ export default function VendorOverview() {
   const live = listings.filter((l) => !l.hidden && l.subscription_active).length;
   const sub = d?.subscription;
   const marketplaceLabel = sub?.active ? (sub.status === 'trial' ? 'Free period' : 'Active') : 'Not subscribed';
-  const mix = d ? Object.entries(counts).map(([status, n]) => ({ label: status.replace(/_/g, ' '), value: n, color: STATUS_COLOURS[status] || '#94A3B8' })) : [];
+  const mix = d ? Object.entries(counts).map(([status, n]) => ({ label: status.replace(/_/g, ' '), value: n, color: STATUS_COLOURS[status] || '#8A948F' })) : [];
 
   return (
     <div className="zk">
@@ -127,7 +127,7 @@ export default function VendorOverview() {
           <>
             {listings.slice(0, 6).map((l) => (
               <Row key={l.id}
-                icon={(l.name || '?').charAt(0).toUpperCase()} bg="#454f5b"
+                icon={(l.name || '?').charAt(0).toUpperCase()} bg="#0F6B4A"
                 title={l.name} sub={l.category || 'No category'}
                 right={<strong>{l.sale_price_cents ? money(l.sale_price_cents) : money(l.price_cents)}</strong>}
                 action={<span className={'zk-pill ' + (l.hidden ? 'idle' : l.subscription_active ? '' : 'warn')}>{l.hidden ? 'Draft' : l.subscription_active ? 'Live' : 'Offline'}</span>} />

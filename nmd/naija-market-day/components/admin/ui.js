@@ -122,6 +122,28 @@ export function readFile(file) {
   });
 }
 
+// Reads a picture for upload, shrunk so its longest side is at most maxSide pixels. Phone photos are often
+// 5 to 10 MB; shrinking keeps pages fast and stays under the upload limit. SVG and GIF are kept as they are.
+export async function readImage(file, maxSide = 2000) {
+  if (!file || !/^image\//.test(file.type)) throw new Error('Choose a picture file (JPG, PNG, WEBP, GIF or SVG).');
+  if (/svg|gif/.test(file.type)) return readFile(file);
+  const url = await readFile(file);
+  const img = await new Promise((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = () => reject(new Error('That picture could not be opened. Try a JPG or PNG.'));
+    i.src = url;
+  });
+  const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  if (scale === 1 && file.size < 1.5 * 1024 * 1024) return url;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(img.naturalWidth * scale);
+  canvas.height = Math.round(img.naturalHeight * scale);
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  const webp = canvas.toDataURL('image/webp', 0.85);
+  return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.85);
+}
+
 // Market picker used by most admin screens. Lists every market, newest first.
 export function MarketSelect({ value, onChange, markets, allowAll = false }) {
   return (

@@ -5,6 +5,7 @@ import NewsletterForm from '@/components/NewsletterForm';
 import BannerSlot from '@/components/BannerSlot';
 import HomeHero from '@/components/HomeHero';
 import StopCarousel from '@/components/StopCarousel';
+import { siteImage, siteImages } from '@/lib/site-images';
 
 // Homepage, built from the V1 design (Home v1): hero with the next market, market news ticker, upcoming
 // market cards, about, sponsors, food band, Online Stores, gallery, vendor steps, summit and newsletter,
@@ -12,9 +13,8 @@ import StopCarousel from '@/components/StopCarousel';
 // a market or gallery has no picture yet.
 export const dynamic = 'force-dynamic';
 
-const U = (id, w = 800) => `https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format&fit=crop`;
-const HERO = U('1777065851469-71aef898a26f', 2000);
-const STOP_PHOTOS = ['1774132008869-a82b2b7feba3', '1561070509-1eea70a5a7d3', '1650499311129-5dc75c1038e6', '1697203767647-8d7d171d6216'].map((id) => U(id));
+// Pictures for the hero, the market cards and the photo bands come from Site content > Site pictures
+// in the admin panel (lib/site-images.js), with the design's photos until the admin uploads their own.
 const DESIGN_GALLERY = [
   ['https://naijamarketday.com/wp-content/uploads/2024/06/Naija-Market-Day-drone.jpg', 'From above', '2024'],
   ['https://naijamarketday.com/wp-content/uploads/2024/09/BNP8259.jpg', 'Brandon', '2024'],
@@ -37,9 +37,11 @@ function dateParts(ymd) {
 }
 
 export default async function Home() {
-  const [markets, listings, sponsors, gallery, posts] = await Promise.all([
-    serverGet('/markets'), serverGet('/marketplace/listings'), serverGet('/sponsors'), serverGet('/gallery'), serverGet('/blog'),
+  const [markets, listings, sponsors, gallery, posts, pics] = await Promise.all([
+    serverGet('/markets'), serverGet('/marketplace/listings'), serverGet('/sponsors'), serverGet('/gallery'), serverGet('/blog'), serverGet('/site-images'),
   ]);
+  const heroes = siteImages(pics, 'hero');
+  const STOP_PHOTOS = siteImages(pics, 'stops');
   const all = Array.isArray(markets) ? markets : [];
   const upcoming = all.filter((m) => m.effective_status === 'published');
   const stops = upcoming.map((m, i) => {
@@ -64,7 +66,7 @@ export default async function Home() {
 
   return (
     <div className="ds-home">
-      <HomeHero stops={stops.slice(0, 4)} poster={HERO} />
+      <HomeHero stops={stops.slice(0, 4)} poster={heroes[0]} posters={heroes} />
 
       <div className="ds-news bleed" aria-label="Announcements">
         <div className="lead">
@@ -96,7 +98,7 @@ export default async function Home() {
       <section id="about" className="ds-sec">
         <div className="ds-split">
           <div className="ds-photo">
-            <div className="ph" role="img" aria-label="Crowd browsing stalls at Naija Market Day" style={{ backgroundImage: `url(${U('1660675133902-acd1b057f75d', 1200)})` }} />
+            <div className="ph" role="img" aria-label="Crowd browsing stalls at Naija Market Day" style={{ backgroundImage: `url(${siteImage(pics, 'about')})` }} />
             <div className="free"><b>Free</b><span>and open to everyone</span></div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'flex-start' }}>
@@ -137,7 +139,7 @@ export default async function Home() {
             <p>Come hungry. Leave with a bag full of adire.</p>
             <p>Jollof, suya and home cooking from vendors in every city, plus fabric, beads and crafts made by the people selling them.</p>
           </div>
-          <div className="i"><img src={U('1665332195309-9d75071138f0', 1400)} alt="Jollof rice with grilled fish" loading="lazy" /></div>
+          <div className="i"><img src={siteImage(pics, 'food')} alt="Jollof rice with grilled fish" loading="lazy" /></div>
         </div>
       </section>
 
@@ -188,7 +190,7 @@ export default async function Home() {
 
       <section id="sell" style={{ marginTop: 96 }}>
         <div className="ds-sell">
-          <div className="i"><img src={U('1769019401093-38f564d6408a', 1200)} alt="Street food vendor serving customers" loading="lazy" /></div>
+          <div className="i"><img src={siteImage(pics, 'sell')} alt="Street food vendor serving customers" loading="lazy" /></div>
           <div className="t">
             <span className="ds-badge solid">FOR VENDORS</span>
             <h2>Bring your stall to Naija Market Day</h2>

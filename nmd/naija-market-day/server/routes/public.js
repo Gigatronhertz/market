@@ -11,6 +11,7 @@ const apps = require('../applications');
 const commerce = require('../commerce');
 const admin = require('../admin');
 const qr = require('../qr');
+const siteImages = require('../site-images');
 const { wrap, HttpError, nowIso, cleanEmail, str, int, sha256, randomToken } = require('../util');
 
 const router = express.Router();
@@ -29,7 +30,25 @@ router.get('/blog', wrap(async (_req, res) => res.json(admin.contentList('blog_p
 router.get('/blog/:slug', wrap(async (req, res) => {
   const post = db.get("SELECT * FROM blog_posts WHERE slug = ? AND status = 'published' AND publish_at <= ?", req.params.slug, nowIso());
   if (!post) throw new HttpError(404, 'That post was not found.');
-  res.json(post);
+  res.json(admin.blogView(post));
+}));
+// Uploaded pictures, sent as image files (blog post pictures, gallery photos, admin-managed site pictures).
+// Drafts' pictures are served too so the admin preview works; the address is only known from the admin list.
+router.get('/blog/:id/image', wrap(async (req, res) => {
+  const row = db.get('SELECT image_url FROM blog_posts WHERE id = ?', int(req.params.id));
+  if (!row || !row.image_url) throw new HttpError(404, 'That picture was not found.');
+  siteImages.sendImage(res, row.image_url);
+}));
+router.get('/gallery/:id/file', wrap(async (req, res) => {
+  const row = db.get('SELECT url FROM gallery WHERE id = ?', int(req.params.id));
+  if (!row) throw new HttpError(404, 'That picture was not found.');
+  siteImages.sendImage(res, row.url);
+}));
+router.get('/site-images', wrap(async (_req, res) => res.json(siteImages.publicMap())));
+router.get('/site-images/:id/file', wrap(async (req, res) => {
+  const row = siteImages.fileRow(req.params.id);
+  if (!row) throw new HttpError(404, 'That picture was not found.');
+  siteImages.sendImage(res, row.image_url);
 }));
 router.get('/events', wrap(async (_req, res) => res.json(admin.publicEvents())));
 router.post('/events', auth.loadUser, auth.requireRole('buyer', 'vendor', 'admin'), wrap(async (req, res) => res.status(201).json(admin.submitEvent(req.user, req.body || {}))));
@@ -43,7 +62,7 @@ router.get('/gallery', wrap(async (req, res) => {
   const rows = req.query.market_id
     ? db.all('SELECT g.*, m.name AS market_name, m.date FROM gallery g JOIN markets m ON m.id = g.market_id WHERE g.market_id = ? ORDER BY g.id', int(req.query.market_id))
     : db.all('SELECT g.*, m.name AS market_name, m.date FROM gallery g JOIN markets m ON m.id = g.market_id ORDER BY m.date DESC, g.id');
-  res.json(rows);
+  res.json(rows.map(admin.galleryView));
 }));
 
 router.get('/directory/cities', wrap(async (_req, res) => res.json(commerce.directoryCities())));

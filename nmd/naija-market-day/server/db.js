@@ -354,6 +354,14 @@ CREATE TABLE IF NOT EXISTS subscribers (
   unsubscribed_at TEXT,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS site_images (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slot TEXT NOT NULL,                              -- hero | stops | about | food | sell | about_page | news_feature
+  image_url TEXT NOT NULL,                         -- data URL
+  alt TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL

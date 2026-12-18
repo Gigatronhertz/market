@@ -8,22 +8,25 @@ import HeroMedia from './HeroMedia';
 // seconds; the buttons follow the market on the card. The frame plays the background video (WEB-07).
 const PIN = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>;
 
-export default function HomeHero({ stops, poster }) {
-  const [ci, setCi] = useState(0);
+export default function HomeHero({ stops, poster, posters }) {
+  const [tick, setTick] = useState(0);
   const [fade, setFade] = useState(false);
   const n = stops.length;
+  const pics = posters && posters.length ? posters : [poster];
+  const turns = Math.max(n, pics.length);
+  const ci = n ? tick % n : 0;
 
   useEffect(() => {
-    if (n < 2) return undefined;
+    if (turns < 2) return undefined;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return undefined;
     const t = setInterval(() => go(null), 4000);
     return () => clearInterval(t);
-  }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [turns]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function go(to) {
     setFade(true);
-    setTimeout(() => { setCi((c) => (to != null ? to : (c + 1) % n)); setFade(false); }, 260);
+    setTimeout(() => { setTick((c) => (to != null ? to : c + 1)); setFade(false); }, 260);
   }
 
   const s = stops[ci];
@@ -41,7 +44,7 @@ export default function HomeHero({ stops, poster }) {
         </div>
         <div className="ds-hero-media">
           <div className="ds-hero-frame">
-            <HeroMedia poster={poster} />
+            <HeroMedia poster={poster} posters={pics} index={tick} />
           </div>
           <div className="ds-next" aria-live="polite">
             <span className="lbl">{ci === 0 ? 'Next market' : 'Coming up'}</span>

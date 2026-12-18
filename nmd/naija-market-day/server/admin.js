@@ -308,19 +308,34 @@ const CONTENT = {
   blog_posts: { fields: ['title', 'slug', 'image_url', 'category', 'body', 'publish_at', 'status'], required: ['title', 'body'], image: ['image_url'] },
   sponsors: { fields: ['name', 'logo_url', 'link', 'sort_order'], required: ['name', 'logo_url'], image: ['logo_url'] },
   resources: { fields: ['section', 'city', 'title', 'url', 'body', 'sort_order'], required: ['title'], image: [] },
-  gallery: { fields: ['market_id', 'kind', 'url', 'title'], required: ['url', 'market_id'], image: [] },
+  // url is a link (video or hosted photo) or an uploaded photo saved as a data URL.
+  gallery: { fields: ['market_id', 'kind', 'url', 'title'], required: ['url', 'market_id'], image: [], imageOrLink: ['url'] },
 };
+
+// Uploaded blog and gallery pictures are sent as files from their own address instead of inside every
+// list, so the News page and the gallery stay light. The ?v= part changes when the picture changes.
+function servedImage(kind, id, value) {
+  const v = String(value || '');
+  if (!v.startsWith('data:')) return v;
+  return `/api/${kind}/${id}/${kind === 'blog' ? 'image' : 'file'}?v=${require('crypto').createHash('sha1').update(v).digest('hex').slice(0, 10)}`;
+}
+function blogView(p) {
+  return p && { ...p, image_url: servedImage('blog', p.id, p.image_url) };
+}
+function galleryView(g) {
+  return g && { ...g, url: servedImage('gallery', g.id, g.url), uploaded: String(g.url || '').startsWith('data:') };
+}
 
 function contentList(table, { publishedOnly = false } = {}) {
   if (table === 'blog_posts') {
     const sql = publishedOnly
       ? "SELECT id, title, slug, image_url, category, body, publish_at, status FROM blog_posts WHERE status = 'published' AND publish_at <= ? ORDER BY publish_at DESC"
       : 'SELECT * FROM blog_posts ORDER BY publish_at DESC';
-    return publishedOnly ? db.all(sql, nowIso()) : db.all(sql);
+    return (publishedOnly ? db.all(sql, nowIso()) : db.all(sql)).map(blogView);
   }
   if (table === 'resources') return db.all('SELECT * FROM resources ORDER BY section, sort_order, id');
   if (table === 'sponsors') return db.all('SELECT * FROM sponsors ORDER BY sort_order, id');
-  if (table === 'gallery') return db.all('SELECT * FROM gallery ORDER BY id DESC');
+  if (table === 'gallery') return db.all('SELECT * FROM gallery ORDER BY id DESC').map(galleryView);
   throw new HttpError(404, 'Unknown content type.');
 }
 
@@ -328,16 +343,31 @@ function contentSave(actor, table, id, body) {
   const spec = CONTENT[table];
   if (!spec) throw new HttpError(404, 'Unknown content type.');
   const values = {};
+  const isDataImage = (v) => /^data:image\/(png|jpeg|webp|svg\+xml|gif);base64,/.test(String(v));
   for (const f of spec.fields) {
     if (body[f] === undefined) continue;
     let v = body[f];
-    if (spec.image.includes(f) && v) {
-      if (!/^data:image\/(png|jpeg|webp|svg\+xml|gif);base64,/.test(String(v))) throw new HttpError(400, 'Upload an image (PNG, JPG, WEBP, SVG or GIF).');
-      if (String(v).length > 6 * 1024 * 1024) throw new HttpError(400, 'That image is too large (4 MB max).');
+    // The served address of the picture already saved (see servedImage) means "keep it".
+    if ((spec.image.includes(f) || (spec.imageOrLink || []).includes(f)) && /^\/api\/(blog|gallery)\/\d+\//.test(String(v))) continue;
+    const imageField = spec.image.includes(f) || ((spec.imageOrLink || []).includes(f) && String(v).startsWith('data:'));
+    if (imageField) {
+      // Editing without choosing a new picture keeps the current one; remove_<field> clears it on purpose.
+      if (!v) {
+        if (id && !body['remove_' + f]) continue;
+        values[f] = '';
+        continue;
+      }
+      if (!isDataImage(v)) throw new HttpError(400, 'Upload an image (PNG, JPG, WEBP, SVG or GIF).');
+      if (String(v).length > 8 * 1024 * 1024) throw new HttpError(400, 'That image is too large (6 MB max).');
+      values[f] = String(v); // never cut a picture short
+      continue;
     }
-    if (typeof v === 'string') v = str(v, f === 'body' ? 20000 : 1000);
+    if (typeof v === 'string') v = str(v, f === 'body' ? 50000 : 1000);
     if (f === 'sort_order' || f === 'market_id') v = int(v, 0);
     values[f] = v;
+  }
+  for (const f of spec.image) {
+    if (id && body['remove_' + f] && values[f] === undefined) values[f] = '';
   }
   for (const f of spec.required) {
     if (!id && !String(values[f] || '').trim()) throw new HttpError(400, `${f.replace(/_/g, ' ')} is required.`);
@@ -355,14 +385,21 @@ function contentSave(actor, table, id, body) {
   const keys = Object.keys(values);
   if (id) {
     if (keys.length) db.run(`UPDATE ${table} SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`, ...keys.map((k) => values[k]), int(id));
-    return db.get(`SELECT * FROM ${table} WHERE id = ?`, int(id));
+    if (keys.length) markets.logActivity(actor, `${table}.updated`, String(id));
+    return contentView(table, db.get(`SELECT * FROM ${table} WHERE id = ?`, int(id)));
   }
   if (table === 'blog_posts') values.created_at = nowIso();
   if (table === 'gallery') values.created_at = nowIso();
   const cols = Object.keys(values);
   const info = db.run(`INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`, ...cols.map((k) => values[k]));
   markets.logActivity(actor, `${table}.created`, String(values.title || values.name || values.url || ''));
-  return db.get(`SELECT * FROM ${table} WHERE id = ?`, info.lastInsertRowid);
+  return contentView(table, db.get(`SELECT * FROM ${table} WHERE id = ?`, info.lastInsertRowid));
+}
+
+function contentView(table, row) {
+  if (table === 'blog_posts') return blogView(row);
+  if (table === 'gallery') return galleryView(row);
+  return row;
 }
 
 function contentDelete(actor, table, id) {
@@ -604,7 +641,7 @@ module.exports = {
   dashboard, dashboardCsv, marketReport, marketReportCsv,
   templates, updateTemplate, previewTemplate, recipients, bulkPreview, bulkSend, sendDirectoryToGuests,
   banners, saveBanner, liveBanners,
-  CONTENT, contentList, contentSave, contentDelete,
+  CONTENT, contentList, contentSave, contentDelete, blogView, galleryView,
   communityEvents, publicEvents, submitEvent, saveEvent, decideEvent,
   inquiries, handleInquiry, subscribers, removeSubscriber,
   users, userProfile, inviteStaff, setStaffMarkets, userAction, activityLog,

@@ -10,6 +10,7 @@ const apps = require('../applications');
 const payments = require('../payments');
 const checkin = require('../checkin');
 const admin = require('../admin');
+const siteImages = require('../site-images');
 const commerce = require('../commerce');
 const scheduler = require('../scheduler');
 const { wrap, HttpError, int, str, reqStr, toCsv } = require('../util');
@@ -186,6 +187,11 @@ router.put('/admin/banners/:id', ...adminOnly, wrap(async (req, res) => res.json
 
 // ======================= ADMIN: SITE CONTENT (ADM-53 to ADM-59) =======================
 
+// Site pictures: hero, upcoming market cards, homepage bands, About and News pages.
+router.get('/admin/site-images', ...adminOnly, wrap(async (_req, res) => res.json(siteImages.list())));
+router.post('/admin/site-images', ...adminOnly, wrap(async (req, res) => res.status(201).json(siteImages.add(req.user, req.body || {}))));
+router.put('/admin/site-images/:id', ...adminOnly, wrap(async (req, res) => res.json(siteImages.update(req.user, req.params.id, req.body || {}))));
+router.delete('/admin/site-images/:id', ...adminOnly, wrap(async (req, res) => res.json(siteImages.remove(req.user, req.params.id))));
 router.get('/admin/content/:table', ...adminOnly, wrap(async (req, res) => res.json(admin.contentList(req.params.table))));
 router.post('/admin/content/:table', ...adminOnly, wrap(async (req, res) => res.status(201).json(admin.contentSave(req.user, req.params.table, null, req.body || {}))));
 router.put('/admin/content/:table/:id', ...adminOnly, wrap(async (req, res) => res.json(admin.contentSave(req.user, req.params.table, req.params.id, req.body || {}))));

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Field, inputStyle, readFile } from './ui';
+import { Field, inputStyle, readImage } from './ui';
 
 const EMPTY = { name: '', city: '', venue: '', season: '', date: '', start_time: '10:00', end_time: '18:00', description: '', terms: '', guest_capacity: 0, vendor_capacity: 0, app_opens_on: '', app_closes_on: '' };
 
@@ -34,7 +34,7 @@ export function ImageField({ label, current, onFile, accept = 'image/*', hint })
   return (
     <Field label={label} hint={hint}>
       {current && <img src={current} alt="" style={{ maxWidth: 260, maxHeight: 160, objectFit: 'cover', borderRadius: 10, border: '1px solid var(--line)' }} />}
-      <input type="file" accept={accept} onChange={async (e) => { const f = e.target.files[0]; if (f) onFile(await readFile(f)); e.target.value = ''; }} />
+      <input type="file" accept={accept} onChange={async (e) => { const f = e.target.files[0]; if (f) { try { onFile(await readImage(f)); } catch (err) { window.alert(err.message); } } e.target.value = ''; }} />
     </Field>
   );
 }

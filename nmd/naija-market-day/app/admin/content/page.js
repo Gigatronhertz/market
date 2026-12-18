@@ -1,21 +1,24 @@
 'use client';
 import { useState } from 'react';
 import { api } from '@/lib/api';
-import { PageHead, Section, Table, Status, Field, MarketSelect, useData, useRun, fmtDate, fmtDateTime, inputStyle, readFile } from '@/components/admin/ui';
+import { PageHead, Section, Table, Status, Field, MarketSelect, useData, useRun, fmtDate, fmtDateTime, inputStyle, readImage } from '@/components/admin/ui';
+import SitePictures from '@/components/admin/SitePictures';
+import BlogPosts from '@/components/admin/BlogPosts';
+import { useToast } from '@/components/Toast';
 import Select from '@/components/Select';
 
-// Site content: blog, community events, past-market gallery, resources, sponsors, inquiries and subscribers (ADM-53 to ADM-59).
+// Site content: site pictures, blog, community events, past-market gallery, resources, sponsors, inquiries and subscribers (ADM-53 to ADM-59).
 export default function ContentPage() {
-  const [tab, setTab] = useState('blog');
-  const tabs = [['blog', 'Blog'], ['events', 'Community events'], ['gallery', 'Past market gallery'], ['resources', 'Vendor resources'], ['sponsors', 'Sponsors'], ['inquiries', 'Inquiries'], ['subscribers', 'Newsletter subscribers']];
+  const [tab, setTab] = useState('pictures');
+  const tabs = [['pictures', 'Site pictures'], ['blog', 'Blog'], ['events', 'Community events'], ['gallery', 'Past market gallery'], ['resources', 'Vendor resources'], ['sponsors', 'Sponsors'], ['inquiries', 'Inquiries'], ['subscribers', 'Newsletter subscribers']];
   return (
     <>
       <PageHead title="Site content" text="Everything the public site shows that is not a market. Changes appear on the site straight away." />
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
         {tabs.map(([k, label]) => <button key={k} type="button" className={tab === k ? 'btn btn-ink small-btn' : 'btn ghost small-btn'} onClick={() => setTab(k)}>{label}</button>)}
       </div>
-      {tab === 'blog' && <Crud table="blog_posts" title="Blog posts" label="Post" cols={[['title', 'Title'], ['category', 'Category'], ['publish_at', 'Publish date', (r) => fmtDate(r.publish_at)], ['status', 'Status', (r) => <Status value={r.status} />]]}
-        fields={[['title', 'Title', 'text', true], ['slug', 'Link name (slug)', 'text'], ['category', 'Category', 'text'], ['publish_at', 'Publish on', 'date', true], ['status', 'Status', 'select:draft,published'], ['body', 'Body', 'textarea', true], ['image_url', 'Image', 'image']]} />}
+      {tab === 'pictures' && <SitePictures />}
+      {tab === 'blog' && <BlogPosts />}
       {tab === 'events' && <Events />}
       {tab === 'gallery' && <Gallery />}
       {tab === 'resources' && <Crud table="resources" title="Vendor resources" label="Resource" cols={[['section', 'Section'], ['city', 'City'], ['title', 'Title'], ['sort_order', 'Order']]}
@@ -32,9 +35,11 @@ export default function ContentPage() {
 function Crud({ table, title, label, cols, fields }) {
   const list = useData('/admin/content/' + table);
   const run = useRun(list.reload);
+  const toast = useToast();
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState({});
-  const blank = () => { setEditing(null); setDraft({}); };
+  const [previews, setPreviews] = useState({});
+  const blank = () => { setEditing(null); setDraft({}); setPreviews({}); };
   const save = async (e) => {
     e.preventDefault();
     const ok = await run(() => (editing ? api(`/admin/content/${table}/${editing}`, { method: 'PUT', body: draft }) : api(`/admin/content/${table}`, { method: 'POST', body: draft })), editing ? `${label} saved.` : `${label} added.`);
@@ -46,10 +51,26 @@ function Crud({ table, title, label, cols, fields }) {
         <form onSubmit={save} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
           {fields.map(([key, labelText, kind, required]) => {
             const value = draft[key] ?? '';
+            const pick = async (e) => {
+              const f = e.target.files[0];
+              e.target.value = '';
+              if (!f) return;
+              try { const url = await readImage(f); setDraft({ ...draft, [key]: url }); setPreviews({ ...previews, [key]: url }); } catch (err) { toast(err.message, true); }
+            };
+            const shown = previews[key];
             if (kind === 'image') return (
-              <Field key={key} label={labelText}>
-                {value && <img src={value} alt="" style={{ maxWidth: 200, maxHeight: 120, objectFit: 'cover', borderRadius: 8 }} />}
-                <input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files[0]; if (f) setDraft({ ...draft, [key]: await readFile(f) }); }} />
+              <Field key={key} label={labelText} hint={editing ? 'Leave empty to keep the current picture.' : undefined}>
+                {shown && <img src={shown} alt="" style={{ maxWidth: 200, maxHeight: 120, objectFit: 'cover', borderRadius: 8 }} />}
+                <input type="file" accept="image/*" onChange={pick} />
+              </Field>
+            );
+            // A photo upload, or a link (for videos and photos hosted elsewhere).
+            if (kind === 'imagelink') return (
+              <Field key={key} label={labelText} hint="Upload a photo, or paste a link for a video or a photo hosted elsewhere.">
+                {shown && /^(data:image|\/api\/|https?:)/.test(shown) && draft.kind !== 'video' && <img src={shown} alt="" style={{ maxWidth: 200, maxHeight: 120, objectFit: 'cover', borderRadius: 8 }} />}
+                <input type="file" accept="image/*" onChange={pick} />
+                <input required={required && !value} type="text" placeholder="https://..." style={inputStyle} value={String(value).startsWith('data:') || String(value).startsWith('/api/') ? '' : value}
+                  onChange={(e) => { setDraft({ ...draft, [key]: e.target.value }); setPreviews({ ...previews, [key]: e.target.value }); }} />
               </Field>
             );
             if (kind === 'textarea') return <Field key={key} label={labelText}><textarea rows={4} required={required} style={inputStyle} value={value} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} /></Field>;
@@ -68,7 +89,7 @@ function Crud({ table, title, label, cols, fields }) {
           ...cols.map(([key, labelText, render]) => ({ key, label: labelText, render: render || ((r) => String(r[key] ?? '')) })),
           { key: 'actions', label: '', render: (r) => (
             <span style={{ display: 'flex', gap: 6 }}>
-              <button className="btn ghost small-btn" type="button" onClick={() => { setEditing(r.id); setDraft({ ...r, image_url: '', logo_url: '' }); }}>Edit</button>
+              <button className="btn ghost small-btn" type="button" onClick={() => { const { image_url, logo_url, ...rest } = r; setEditing(r.id); setDraft(rest); setPreviews({ image_url, logo_url, url: r.url }); }}>Edit</button>
               <button className="btn ghost small-btn" type="button" onClick={() => { if (window.confirm('Delete this?')) run(() => api(`/admin/content/${table}/${r.id}`, { method: 'DELETE' }), `${label} deleted.`); }}>Delete</button>
             </span>) },
         ]}
@@ -123,8 +144,8 @@ function Gallery() {
   const markets = useData('/admin/markets');
   return (
     <Crud table="gallery" title="Past market gallery" label="Gallery item"
-      cols={[['title', 'Title'], ['kind', 'Type'], ['market_id', 'Market', (r) => (markets.data || []).find((m) => m.id === r.market_id)?.name || r.market_id]]}
-      fields={[['market_id', 'Market', 'select:' + ((markets.data || []).map((m) => m.id).join(',') || '0'), true], ['kind', 'Type', 'select:photo,flyer,video', true], ['title', 'Title', 'text'], ['url', 'Photo or video link', 'text', true]]} />
+      cols={[['url', 'Picture', (r) => (r.kind !== 'video' && r.url ? <img src={r.url} alt="" style={{ width: 72, height: 48, objectFit: 'cover', borderRadius: 6, display: 'block' }} /> : 'Video link')], ['title', 'Title'], ['kind', 'Type'], ['market_id', 'Market', (r) => (markets.data || []).find((m) => m.id === r.market_id)?.name || r.market_id]]}
+      fields={[['market_id', 'Market', 'select:' + ((markets.data || []).map((m) => m.id).join(',') || '0'), true], ['kind', 'Type', 'select:photo,flyer,video', true], ['title', 'Title', 'text'], ['url', 'Photo or video', 'imagelink', true]]} />
   );
 }
 

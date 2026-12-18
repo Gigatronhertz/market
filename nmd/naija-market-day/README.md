@@ -61,6 +61,7 @@ An empty database is filled with demo content on startup: four markets (two upco
 ## Notes
 
 - Uploaded images are stored in the database as data URLs. Move them to object storage before the site gets busy.
+- Site pictures (homepage hero, upcoming market cards, homepage photo bands, About and News page pictures) are changed in Admin > Site content > Site pictures; a place with nothing uploaded shows the design photo from `lib/site-images.js`. Blog posts and their pictures are in the Blog tab, past-market photos in the Past market gallery tab. Uploaded pictures are served from `/api/site-images/:id/file`, `/api/blog/:id/image` and `/api/gallery/:id/file`. They live in the same database, so on a host that resets its disk (Render free plan) they are lost on each deploy or restart, like the rest of the data.
 - Sign-in attempts are rate-limited in memory per email (failed attempts only). Use a shared store if you run more than one server.
 
 ## Deploying

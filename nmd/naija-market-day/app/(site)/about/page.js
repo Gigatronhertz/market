@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { serverGet } from '@/lib/server-api';
+import { siteImage } from '@/lib/site-images';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -21,7 +22,8 @@ const WAYS = [
 const ARROW = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>;
 
 export default async function About() {
-  const markets = (await serverGet('/markets')) || [];
+  const [list, pics] = await Promise.all([serverGet('/markets'), serverGet('/site-images')]);
+  const markets = list || [];
   const cities = [...new Set(markets.map((m) => m.city).filter(Boolean))];
   const h2 = { margin: '0 0 32px', font: '800 clamp(27px,3.3vw,42px)/1.05 var(--font-display)', letterSpacing: '-0.03em' };
   return (
@@ -34,7 +36,7 @@ export default async function About() {
             <p className="sub" style={{ fontSize: 19, maxWidth: 540 }}>Naija Market Day is a travelling African market. We bring food, fashion, art, music and small businesses together for one family-friendly day in cities across North America.</p>
           </div>
           <div className="ds-hero-frame" style={{ height: 420 }}>
-            <img className="poster" src="https://naijamarketday.com/wp-content/uploads/2024/06/Naija-Market-Day-drone.jpg" alt="Aerial view of the market crowd" />
+            <img className="poster" src={siteImage(pics, 'about_page')} alt="Aerial view of the market crowd" />
           </div>
         </div>
       </section>

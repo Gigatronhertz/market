@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { money } from '@/lib/format';
 import { useToast } from '@/components/Toast';
+import { Hello, Card } from '@/components/dash/Dash';
 
 // Browse the marketplace from your account and add items to the cart (BUY-03).
 export default function BuyerMarketplace() {
@@ -23,24 +24,30 @@ export default function BuyerMarketplace() {
   }
 
   return (
-    <>
-      <div className="pagehead"><div><h1>Marketplace</h1><p>Add items from several vendors. You check out with one vendor at a time, then chat with them.</p></div></div>
-      <input type="search" placeholder="Search products" aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 420 }} />
-      {!rows ? <p className="muted" style={{ marginTop: 16 }}>Loading...</p> : rows.length ? (
-        <div className="grid grid-cards" style={{ marginTop: 18 }}>
-          {rows.map((l) => (
-            <div key={l.id} className="card stack" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ height: 160, background: '#EEF1EF' }}>{l.photo && <img src={l.photo} alt={l.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}</div>
-              <div style={{ padding: 14 }}>
-                <Link href={`/product/${l.id}`}><strong>{l.name}</strong></Link>
-                <div>{l.sale_price_cents ? <><s className="muted">{money(l.price_cents)}</s> {money(l.sale_price_cents)}</> : money(l.price_cents)}</div>
-                <div className="small muted">{l.vendor_name}</div>
-                <button className="btn primary small-btn" style={{ marginTop: 10 }} onClick={() => add(l)}>Add to cart</button>
+    <div className="zk dsx">
+      <Hello kicker="Online Stores" title="Find something good" sub="Add items from several vendors. You check out with one vendor at a time, then chat with them.">
+        <Link className="btn btn-sm" href="/buyer/messages">Messages</Link>
+        <Link className="btn btn-ink btn-sm" href="/buyer/cart">View cart</Link>
+      </Hello>
+      <Card title="Browse" action={<input type="search" placeholder="Search products" aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 'min(320px, 100%)', height: 42, padding: '0 14px' }} />}>
+        {!rows ? <p className="muted" style={{ margin: 0 }}>Loading...</p> : rows.length ? (
+          <div className="dsx-products">
+            {rows.map((l) => (
+              <div key={l.id} className="ds-card ds-product">
+                <Link href={`/product/${l.id}`} className="img" aria-label={l.name} style={{ display: 'block', ...(l.photo ? { backgroundImage: `url(${l.photo})` } : {}) }} />
+                <div className="b">
+                  <Link href={`/product/${l.id}`} className="n" style={{ color: 'var(--ink-900)' }}>{l.name}</Link>
+                  <span className="v">{l.vendor_name}{l.vendor_city ? ' · ' + l.vendor_city : ''}</span>
+                  <div className="f">
+                    <span className="ds-date" style={{ fontSize: 13 }}>{l.sale_price_cents ? <><s style={{ opacity: .6 }}>{money(l.price_cents)}</s> {money(l.sale_price_cents)}</> : money(l.price_cents)}</span>
+                    <button className="btn btn-ink btn-sm" type="button" onClick={() => add(l)}>Add to cart</button>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      ) : <div className="card empty-state" style={{ marginTop: 18 }}>No listings match yet.</div>}
-    </>
+            ))}
+          </div>
+        ) : <p className="muted" style={{ margin: 0 }}>No listings match yet.</p>}
+      </Card>
+    </div>
   );
 }

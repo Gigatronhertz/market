@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 
 // Public header (WEB-01, WEB-04): the navigation from the Navigation Map, and two sign-in buttons.
+// Styled from the V1 SiteHeader design: awning stripe, wordmark, underline bar on the current page.
 export const NAV = [
   ['/', 'Home'],
   ['/markets', 'Upcoming Markets'],
@@ -34,7 +35,7 @@ export default function SiteHeader() {
   return (
     <header className={'site-header' + (open ? ' open' : '')}>
       <div className="wrap bar">
-        <Link className="logo" href="/"><span className="logo-mark">N</span>Naija Market Day</Link>
+        <Link className="logo" href="/" aria-label="Naija Market Day home">Naija Market Day</Link>
         <nav className="nav" aria-label="Main">
           {NAV.map(([href, label]) => (
             <Link key={href} className={'link' + (path === href ? ' on' : '')} href={href} aria-current={path === href ? 'page' : undefined}>{label}</Link>
@@ -43,8 +44,8 @@ export default function SiteHeader() {
             <Link className="cta" href={dashboard}>My dashboard</Link>
           ) : (
             <>
-              <Link className="cta" href="/login?as=vendor">Vendor sign in</Link>
-              <Link className="cta ghost" href="/login?as=buyer">User sign in</Link>
+              <Link className="cta ghost" href="/login?as=vendor">Vendor sign in</Link>
+              <Link className="cta" href="/login?as=buyer">User sign in</Link>
             </>
           )}
         </nav>

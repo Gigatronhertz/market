@@ -15,8 +15,8 @@ Checked against the workbook export (210 requirements). Each row shows what the 
 
 | Status | Count |
 |---|---|
-| Built | 197 |
-| Partial | 8 |
+| Built | 198 |
+| Partial | 7 |
 | Missing | 0 |
 | Client input | 3 |
 | On hold | 1 |
@@ -32,7 +32,6 @@ None. Every requirement is built, partly built, or waiting on client input.
 - **GEN-01**: Stripe adapter built; needs Stripe keys and live test
 - **GEN-02**: Resend sending built; needs API key and client domain
 - **GEN-04**: Docker, compose, Caddy and Render configs present; not deployed or run here
-- **GEN-08**: Lemon added to the palette, footer edge and chart; African-art details still to design
 - **GEN-09**: Demo placeholder copy on pages; full copy pass pending
 - **GEN-10**: Responsive layouts; device testing pending
 - **WEB-07**: Video rotation built; three videos to be supplied by client
@@ -111,7 +110,7 @@ None. Every requirement is built, partly built, or waiting on client input.
 | ADM-66 |  | Built | Suspend, reactivate, reset, remove |
 | ADM-67 |  | Built | Activity record |
 | ADM-68 |  | Built | Settings show Stripe connection status and the last four key characters (never the full key); sender and disclaimer editable |
-| ADM-69 |  | Built | Dark green theme on admin, vendor and buyer (added this audit cycle) |
+| ADM-69 |  | Built | Dec 18: admin, vendor and buyer use the V1 design system: dark palm-green side menu with turmeric highlights, cream pages, same fonts and buttons as the public site |
 
 ### Buyer
 
@@ -155,7 +154,7 @@ None. Every requirement is built, partly built, or waiting on client input.
 | GEN-05 |  | Built | Daily backup from the scheduler when BACKUP_DIR is set, keeps 14 days; restore not yet rehearsed on the server |
 | GEN-06 |  | Client input | Account list is a documentation task |
 | GEN-07 |  | Client input | Layout approval by client |
-| GEN-08 |  | Partial | Lemon added to the palette, footer edge and chart; African-art details still to design |
+| GEN-08 |  | Built | Dec 18: V1 design system site-wide (palm green, garri cream, ink black, turmeric yellow); awning stripe and woven pattern from the design files. Client approval at review still needed |
 | GEN-09 |  | Partial | Demo placeholder copy on pages; full copy pass pending |
 | GEN-10 |  | Partial | Responsive layouts; device testing pending |
 | GEN-11 |  | Built | Hashed passwords, role guards, HTTPS via Caddy on VPS |
@@ -284,3 +283,9 @@ None. Every requirement is built, partly built, or waiting on client input.
 | VEN-46 |  | Built | Booth fee receipts list |
 | VEN-47 |  | Built | Resources link in portal menu |
 
+
+## Design (Dec 18)
+
+Built from the V1 design files (Home v1, SiteHeader, SiteFooter, about, admin pages): styles/v1.css holds the tokens and components; the homepage and a new About page follow the design; header and footer restyled; admin, vendor and buyer portals use the same tokens, fonts and buttons.
+The header keeps the WEB-01 menu (Home, Upcoming Markets, Past Markets, Directory, Online Stores, Blog, Events, Vendor Resources, Contact). The design's header has a shorter menu with About; About is linked from the footer instead.
+Guessed: display font Bricolage Grotesque, mono font Space Mono (read from the screenshots); turmeric and ink shades not given in the files.

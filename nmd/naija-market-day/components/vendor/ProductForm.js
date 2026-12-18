@@ -32,7 +32,7 @@ export default function ProductForm() {
       await api('/vendor/listings', { method: 'POST', body: {
         business_id: biz.id, name: f.elements.name.value, category: f.category.value, price: f.price.value,
         sale_price: f.sale.value || null, description: f.description.value, photos, hidden } });
-      setSent(hidden ? 'Draft saved. Only you can see it until you submit it.' : 'Submitted. Your product is live in the Market Square.');
+      setSent(hidden ? 'Draft saved. Only you can see it until you submit it.' : 'Submitted. Your product is live in your online store.');
       toast(hidden ? 'Draft saved.' : 'Product submitted.');
     } catch (e) { toast(e.message, true); }
     setBusy(false);

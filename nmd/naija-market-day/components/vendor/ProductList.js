@@ -17,7 +17,7 @@ export default function ProductList() {
   return (
     <>
       <div className="pagehead">
-        <div><h1>Products</h1><p>Live products appear in the Market Square while your business has a Marketplace subscription.</p></div>
+        <div><h1>Products</h1><p>Live products appear in Online Stores while your business has a Marketplace subscription.</p></div>
         <Link className="btn primary" href="/vendor/products/new">Add product</Link>
       </div>
       {!rows ? <p className="muted">Loading...</p> : rows.length ? (

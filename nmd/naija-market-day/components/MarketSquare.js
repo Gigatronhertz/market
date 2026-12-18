@@ -39,7 +39,7 @@ export default function MarketSquare({ initialQuery = '' }) {
 
   return (
     <section className="section-tight">
-      <h1>Market Square</h1>
+      <h1>Online Stores</h1>
       <p className="muted">Browse vendors, then chat to order. Payment is arranged with the vendor.</p>
       <div className="row" role="group" aria-label="Quick filters" style={{ margin: '20px 0' }}>
         {CHIPS.map((c) => (

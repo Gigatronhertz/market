@@ -11,7 +11,7 @@ export default async function Product({ params }) {
   return (
     <section className="section-tight">
       <div className="small muted">
-        <Link href="/market-square">Market Square</Link> / {l.category || 'Products'} / {l.name}
+        <Link href="/market-square">Online Stores</Link> / {l.category || 'Products'} / {l.name}
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,1fr)', alignItems: 'start', marginTop: 20 }}>
         <div>

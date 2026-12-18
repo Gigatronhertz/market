@@ -9,7 +9,7 @@ export default async function Terms() {
   return (
     <section className="section-tight">
       <div className="section-head"><h1>Terms and disclaimer</h1></div>
-      <p style={{ lineHeight: 1.7, maxWidth: 720 }}>{s.disclaimer || 'Naija Market Day is not liable for transactions between buyers and vendors.'}</p>
+      <p id="disclaimer" style={{ lineHeight: 1.7, maxWidth: 720 }}>{s.disclaimer || 'Naija Market Day is not liable for transactions between buyers and vendors.'}</p>
       <p className="muted" style={{ maxWidth: 720 }}>Booth fees are non-refundable after payment unless we decline your application. Each market publishes its own event terms before you pay.</p>
     </section>
   );

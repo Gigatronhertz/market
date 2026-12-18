@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import MarketSquare from '@/components/MarketSquare';
 
-export const metadata = { title: 'Market Square · Naija Market Day' };
+export const metadata = { title: 'Online Stores · Naija Market Day' };
 
 export default async function Page({ searchParams }) {
   const sp = await searchParams;

@@ -122,28 +122,29 @@ export default function SellWizard({ markets, categories = [], presetMarket = ''
   }
 
   return (
-    <section className="section-tight" style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
-      <div style={{ flex: '0 0 250px' }}>
-        <h1 style={{ fontSize: 30 }}>Vendor onboarding</h1>
-        <p className="muted">Four short steps. NMD reviews your documents before your booth is confirmed.</p>
-        <ol className="card" style={{ listStyle: 'none', margin: 0, display: 'flex', flexDirection: 'column', gap: 14, padding: 20 }}>
-          {STEPS.map((label, i) => (
-            <li key={label} style={{ display: 'flex', gap: 10, alignItems: 'center', fontWeight: step === i + 1 ? 700 : 400 }}>
-              <span className={'dot' + (step === i + 1 ? ' cur' : '')} style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: '50%', alignItems: 'center', justifyContent: 'center', background: step > i + 1 ? 'var(--green)' : step === i + 1 ? 'var(--ink)' : '#EEF1EF', color: step >= i + 1 ? '#fff' : 'var(--muted)', fontSize: 13 }}>{i + 1}</span>
-              {label}
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <div className="card" style={{ flex: '1 1 520px', minWidth: 0 }}>
-        {error && <div className="alert bad">{error}</div>}
-        {step === 1 && <StepBusiness markets={markets} categories={categories} presetMarket={presetMarket} presetEmail={presetEmail} me={me} busy={busy} onSubmit={saveBusiness} />}
-        {step === 2 && <StepDocuments busy={busy} food={foodCategory} onBack={() => setStep(1)} onSubmit={uploadCertificate} />}
-        {step === 3 && <StepBooth busy={busy} boothType={appCategory.booth_type} boothLabel={appCategory.label} booths={booths} terms={app?.market?.terms} floorPlanUrl={app?.market?.floor_plan_url} onBack={() => setStep(2)} onSubmit={payBooth} />}
-        {step === 4 && app && <StepReview app={app} />}
-      </div>
-    </section>
+    <div className="ds-auth bleed">
+      <section className="ds-wizard">
+        <aside className="ds-wizard-side">
+          <span className="ds-kicker">Vendor sign up</span>
+          <h1>Bring your stall to Naija Market Day</h1>
+          <p>Four short steps. NMD reviews your documents before your booth is confirmed.</p>
+          <ol className="ds-wizard-steps">
+            {STEPS.map((label, i) => (
+              <li key={label} className={step > i + 1 ? 'done' : step === i + 1 ? 'cur' : ''} aria-current={step === i + 1 ? 'step' : undefined}>
+                <span>{step > i + 1 ? '✓' : String(i + 1).padStart(2, '0')}</span>{label}
+              </li>
+            ))}
+          </ol>
+        </aside>
+        <div className="ds-wizard-card">
+          {error && <div className="alert bad">{error}</div>}
+          {step === 1 && <StepBusiness markets={markets} categories={categories} presetMarket={presetMarket} presetEmail={presetEmail} me={me} busy={busy} onSubmit={saveBusiness} />}
+          {step === 2 && <StepDocuments busy={busy} food={foodCategory} onBack={() => setStep(1)} onSubmit={uploadCertificate} />}
+          {step === 3 && <StepBooth busy={busy} boothType={appCategory.booth_type} boothLabel={appCategory.label} booths={booths} terms={app?.market?.terms} floorPlanUrl={app?.market?.floor_plan_url} onBack={() => setStep(2)} onSubmit={payBooth} />}
+          {step === 4 && app && <StepReview app={app} />}
+        </div>
+      </section>
+    </div>
   );
 }
 

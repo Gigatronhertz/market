@@ -135,6 +135,22 @@ router.post('/auth/login', wrap(async (req, res) => {
   res.json({ user: auth.publicUser(user) });
 }));
 
+// One-tap demo sign-in from the public sign-in page: signs in the seeded demo vendor or demo buyer
+// (server/demo.js), never an admin or staff account. Turn it off with DEMO_LOGIN=0.
+router.post('/auth/demo', wrap(async (req, res) => {
+  if (process.env.DEMO_LOGIN === '0') throw new HttpError(404, 'The demo account is not available.');
+  const as = (req.body || {}).as === 'buyer' ? 'buyer' : 'vendor';
+  const email = as === 'buyer' ? 'buyer@demo.test' : 'vendor@demo.test';
+  const user = db.get('SELECT * FROM users WHERE email = ? COLLATE NOCASE', email);
+  const roles = user ? auth.rolesOf(user) : [];
+  if (!user || !roles.includes(as) || roles.includes('admin') || roles.includes('staff')) {
+    throw new HttpError(404, 'The demo account is not available right now.');
+  }
+  auth.assertCanSignIn(user);
+  auth.setSessionCookie(res, auth.createSession(user.id));
+  res.json({ user: auth.publicUser(user) });
+}));
+
 router.post('/auth/otp/request', wrap(async (req, res) => res.json(auth.requestOtp((req.body || {}).email))));
 router.post('/auth/otp/verify', wrap(async (req, res) => {
   const user = auth.verifyOtp((req.body || {}).email, (req.body || {}).code);

@@ -443,3 +443,18 @@ test('open an online store without a market application (WEB-26, VEN-33)', async
   assert.ok(sub && ['trial', 'active'].includes(sub.status), 'store subscription starts');
   assert.ok(outboxFor(email, 'Set your password').length > 0, 'set-password link is emailed');
 });
+
+test('demo sign-in signs in the demo vendor or buyer, never an admin', async () => {
+  const demo = db.get("SELECT * FROM users WHERE email = 'vendor@demo.test'");
+  let r = await call('POST', '/auth/demo', { body: { as: 'vendor' }, as: 'demo' });
+  if (!demo) { assert.equal(r.status, 404, 'no demo account, no demo sign-in'); return; }
+  expectOk(r, 'demo vendor sign-in');
+  assert.ok(r.body.user.roles.includes('vendor'), 'demo user is a vendor');
+  assert.ok(!r.body.user.roles.includes('admin'), 'demo user is not an admin');
+  r = await call('GET', '/vendor/dashboard', { as: 'demo' });
+  expectOk(r, 'demo vendor sees the vendor dashboard');
+  r = await call('GET', '/admin/dashboard', { as: 'demo' });
+  assert.ok(r.status === 401 || r.status === 403, 'demo vendor cannot open admin');
+  r = await call('POST', '/auth/demo', { body: { as: 'admin' }, as: 'demo2' });
+  assert.ok(!(r.body.user || {}).roles?.includes('admin'), 'asking for admin never gives admin');
+});
